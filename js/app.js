@@ -95,6 +95,9 @@
     match: '<circle cx="12" cy="14" r="6.5"/><circle cx="22" cy="14" r="6.5"/><path d="M9 26c2-2 5-3 8-3s6 1 8 3"/>',
     intimacy: '<path d="M17 28s-10-6-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z"/><path d="M13 15c1-1.5 2.5-2 4-1.5"/>',
     child: '<circle cx="17" cy="9" r="4"/><path d="M9 29c0-6 3.5-10 8-10s8 4 8 10"/><path d="M6 14l3 2M28 14l-3 2"/>',
+    g_item: '<rect x="6" y="13" width="22" height="15" rx="2"/><path d="M4 9h26v4H4zM17 9v19"/><path d="M17 9c-2-4-7-5-7-2s4 2 7 2c3 0 7 1 7-2s-5-2-7 2"/>',
+    g_place: '<path d="M17 30s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="17" cy="15" r="3.2"/>',
+    g_action: '<circle cx="17" cy="17" r="12"/><path d="M11.5 17.5l3.8 3.8 7.4-8"/>',
     luck: '<path d="M17 4v6M17 24v6M4 17h6M24 17h6"/><circle cx="17" cy="17" r="6"/><path d="M8 8l3 3M26 8l-3 3M8 26l3-3M26 26l-3-3"/>',
   };
   function icon(k) { var s = sv('svg', { class: 'ic', viewBox: '0 0 34 34', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s.innerHTML = IC[k]; return s; }
@@ -140,8 +143,8 @@
     var L = S.luckElements(r);
     return { pillar: dp, rel: rs, idx: idx, text: T.today.rel[rs][S.dayIndex(y, m, d, T.today.rel[rs].length)], mood: T.today.mood[S.STEM_ELEMENT[dp.s]], fill: S.STEM_ELEMENT[dp.s] === L.fill };
   }
-  function bars(idx, light) {
-    return h('div', { class: 'bars' + (light ? ' light' : '') }, ['재물운', '사회운', '관계운'].map(function (t, i) {
+  function bars(idx, light, labels) {
+    return h('div', { class: 'bars' + (light ? ' light' : '') }, (labels || ['재물운', '사회운', '관계운']).map(function (t, i) {
       return h('div', { class: 'barrow' }, h('span', { text: t }), h('span', { class: 'bar', role: 'img', 'aria-label': t + ' ' + idx[i] + '%' }, h('i', { style: 'width:' + idx[i] + '%' })), h('b', { text: idx[i] + '%' }));
     }));
   }
@@ -232,17 +235,51 @@
     return out;
   };
 
+  // 오늘의 운세: 디자인 시안의 "오늘의 운세 페이지" 순서. AI 없이, 그날 일진과 내 일간의 관계(5가지)와 내 사주에 부족한 오행으로 미리 쓴 글을 고른다.
+  // 같은 사람, 같은 날짜면 늘 같은 결과가 나온다.
   pages.today = function () {
     var p = me(); if (!p) return needPerson('오늘의 운세', '오늘의 운 흐름과 활용 가이드', 'self', 'today');
     var r = calc(p); if (!r.ok) return [head('오늘의 운세')];
-    var t = today(), di = dayInfo(r, t.y, t.m, t.d);
+    var t = today(), di = dayInfo(r, t.y, t.m, t.d), D = T.daily, k = di.rel, n = S.dayIndex(t.y, t.m, t.d, 9973);
+    function pick(a, off) { return a[(n + off) % a.length]; }
+    var tot = pick(D.total[k], 0), L = S.luckElements(r), G = D.gaeun[L.fill], skip = n % 4;
+    var col = pick(G.color, 0), item = pick(G.item, 1), place = pick(G.place, Math.floor(n / 2)), act = pick(G.action, Math.floor(n / 3));
+    function three(a) { return a.filter(function (x, i) { return i !== skip; }); }
+    function gcard(label, ic, name, sub, why, use) {
+      return h('div', { class: 'gcard' }, h('div', { class: 'glabel', text: label }), ic, h('h3', { text: name }), sub ? h('div', { class: 'hex', text: sub }) : null, h('p', { text: why }), use ? h('p', { class: 'use', text: use }) : null);
+    }
+    var swatch = h('span', { class: 'swatch', style: 'background:' + col.hex, 'aria-hidden': 'true' });
+    var who = (p.name || '나') + ' · ' + birthLine(p);
     return [head('오늘의 운세', S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel]),
-      h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }), h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)),
-      h('p', { class: 'small', text: IDX_NOTE }),
-      h('div', { class: 'paper' }, h('p', { text: di.mood }), h('h3', { text: '오늘 해 보면 좋은 것' }), h('p', { text: di.text.do }), h('h3', { text: '오늘 덜어 두면 좋은 것' }), h('p', { text: di.text.avoid })),
+      h('p', { class: 'who-line', text: who }),
+      h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }),
+        h('div', { class: 'en', text: "TODAY'S FORTUNE" }), h('h2', { class: 'tt', text: tot.title }),
+        h('div', { class: 'kw' }, tot.keywords.map(function (x) { return h('span', { text: '#' + x }); })),
+        h('p', { class: 'msg wide', text: tot.body }),
+        h('p', { class: 'use' }, h('b', { text: '활용 방향 ' }), tot.use)),
+      h('section', { class: 'paper' }, h('h3', { class: 'sec', text: '오늘의 운세 지표' }), bars(di.idx, true, ['재물운', '직업운', '관계운']), h('p', { class: 'small', text: IDX_NOTE })),
+      h('section', { class: 'paper areas' },
+        [['wealth', '재물운'], ['career', '직업운'], ['relation', '관계운']].map(function (a, i) {
+          return h('div', { class: 'area' }, icon(a[0] === 'relation' ? 'match' : a[0]), h('div', {}, h('h3', { text: a[1] }), h('p', { text: pick(D.area[a[0]][k], i) })));
+        })),
       di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
+      h('h2', { class: 'more-title', text: '오늘의 개운법' }),
+      h('p', { class: 'small lead-in', text: '내 사주에 부족한 ' + EL[L.fill] + ' 기운을 오늘 생활 속에서 채워 보세요.' }),
+      h('div', { class: 'gaeun' },
+        gcard('추천 색상', swatch, col.name, col.hex, col.why, col.use),
+        gcard('추천 소품', icon('g_item'), item.name, null, item.why, item.use),
+        gcard('추천 장소', icon('g_place'), place.name, null, place.why, place.do),
+        gcard('추천 행동', icon('g_action'), act.name, null, act.why, null)),
+      h('section', { class: 'paper dodont' },
+        h('div', {}, h('div', { class: 'en', text: 'DO' }), h('h3', { text: '오늘 권장하는 행동' }), h('ul', {}, three(D.do[k]).map(function (x) { return h('li', { text: x }); }))),
+        h('div', {}, h('div', { class: 'en', text: "DON'T" }), h('h3', { text: '오늘 주의할 행동' }), h('ul', {}, three(D.dont[k]).map(function (x) { return h('li', { text: x }); })))),
+      h('section', { class: 'today-msg' }, h('div', { class: 'en', text: "TODAY'S MESSAGE" }), h('p', { text: pick(D.message[k], 0) })),
+      h('section', { class: 'guide premium' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
+        h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), h('h2', { text: '오늘의 운을 넘어, 인생의 큰 흐름을 읽다.' }),
+        h('p', { class: 'msg wide', text: '타고난 기질과 인생의 큰 흐름을 사주팔자 총운에서 차분히 살펴보세요.' }),
+        h('a', { class: 'btn', href: '#/total', text: '나의 사주 깊이 알아보기' })),
       h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '이달의 흐름 보기 →' })),
-      h('p', { class: 'note', text: FUN_NOTE })];
+      h('p', { class: 'note', text: '오늘의 운세는 전통 명리학을 바탕으로 한 해석이며, 과학적으로 검증된 미래 예측이 아닙니다. ' + FUN_NOTE })];
   };
 
   pages.wealth = function () {
