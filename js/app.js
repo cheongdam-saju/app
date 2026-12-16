@@ -154,7 +154,7 @@
 
   // ---------- 공통 화면 조각 ----------
   function head(title, lead) {
-    return h('div', { class: 'page-head' }, pat('cloud', 'cloud'), h('div', { class: 'date', text: dateLine(today()) }), h('h1', { class: 'title', text: title }), lead ? h('p', { class: 'lead', text: lead }) : null);
+    return h('div', { class: 'page-head' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'date', text: dateLine(today()) }), h('h1', { class: 'title', text: title }), lead ? h('p', { class: 'lead', text: lead }) : null);
   }
   function needPerson(title, lead, role, back) {
     return [head(title, lead), h('div', { class: 'paper' }, h('p', { text: role === 'self' ? '먼저 생일을 넣어 주세요. 생일은 이 기기에만 저장되고 어디로도 보내지 않습니다.' : (role === 'child' ? '자녀의 생일을 넣어 주세요.' : '상대의 생일을 넣어 주세요.') + ' 생일은 이 기기에만 저장됩니다.' }),
@@ -189,7 +189,7 @@
 
   pages.home = function () {
     var t = today(), p = me(), out = [];
-    out.push(h('section', { class: 'page-head' }, pat('cloud', 'cloud'), h('div', { class: 'date', text: dateLine(t) }),
+    out.push(h('section', { class: 'page-head' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'date', text: dateLine(t) }),
       h('h1', { class: 'title one-line', text: '오늘, 운을 어떻게 쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' })));
     var card = h('section', { class: 'guide' }, pat('pine', 'pine'), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
     var r = p && calc(p);
