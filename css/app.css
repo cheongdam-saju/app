@@ -234,3 +234,17 @@ nav.tabs a.on .fillable{fill:currentColor}
 .caution .prep{margin:12px 0 0;font-size:var(--fs-body);position:relative;z-index:1}
 .caution .prep b{color:var(--green)}
 .caution .wave-c{position:absolute;right:-6px;bottom:-4px;width:92px;opacity:.5;pointer-events:none}
+
+/* 오늘을 둘러싼 운 · 대운의 흐름 (2026-12-16) */
+.luck-strip{margin:-4px 0 14px}
+.luck-strip .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.luck-strip .cells div{background:var(--cream);border:1px solid #EDE3D2;border-radius:12px;padding:7px 4px 6px;text-align:center}
+.luck-strip .cells span{display:block;font-size:var(--fs-label);color:var(--gray)}
+.luck-strip .cells b{display:block;font:700 var(--fs-h2) var(--serif);color:var(--green);letter-spacing:.04em}
+.luck-strip .yl{font-size:var(--fs-label);color:var(--gray);margin:6px 2px 0}
+.daeun{display:grid;gap:8px}
+.drow{display:grid;grid-template-columns:44px 52px 1fr;gap:8px;align-items:center;background:var(--cream);border:1px solid #EDE3D2;border-radius:12px;padding:9px 12px}
+.drow .age{font:500 var(--fs-sub) var(--en);color:var(--gray)}
+.drow .gz{font:700 var(--fs-h2) var(--serif);color:var(--green)}
+.drow p{margin:0;font-size:var(--fs-sub);line-height:var(--lh-tight)}
+.drow.now{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}

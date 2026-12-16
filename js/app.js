@@ -8,7 +8,7 @@
      근거와 점수표: website/design/indicator_research.md */
 (function () {
   'use strict';
-  var S = window.Saju, T = window.CheongdamTexts;
+  var S = window.Saju, T = window.CheongdamTexts, LK = window.CheongdamLuck;
   var EL = ['나무', '불', '흙', '쇠', '물'], ELH = ['木', '火', '土', '金', '水'];
   var REL = ['same', 'output', 'wealth', 'power', 'resource'];
   var GROUPS = ['peer', 'output', 'wealth', 'officer', 'resource'];
@@ -141,7 +141,7 @@
   // 같은 사람, 같은 날짜면 늘 같은 값이다. 날마다 -2~+2 의 작은 흔들림만 더한다.
   var DOHWA = [9, 6, 3, 0]; // 삼합 묶음(지지 % 4)마다의 도화: 申子辰→酉, 巳酉丑→午, 寅午戌→卯, 亥卯未→子
   function clamp(x) { return Math.max(50, Math.min(95, Math.round(x))); }
-  function scores(r, gender, dp, n) {
+  function scores(r, gender, dp, n, cx) {
     var e = S.STEM_ELEMENT[r.dayMaster], el = r.elements, se = S.STEM_ELEMENT[dp.s], be = S.BRANCH_ELEMENT[dp.b];
     var ds = rel(e, se), db = rel(e, be), L = S.luckElements(r);
     var power = el[e] + el[(e + 4) % 5], strong = power >= 5, weak = power <= 3; // 나와 같은 기운 + 나를 돕는 기운
@@ -193,9 +193,24 @@
     var dohwa = dp.b === DOHWA[jb % 4] || dp.b === DOHWA[yb % 4];
     if (dohwa) lv += 4;
     f.love = br === 'clash' ? 'clash' : starDay ? 'partner' : br === 'combine' || br === 'triad' || stemCombine ? 'combine' : dohwa ? 'charm' : hurt && ds === hurt ? 'damage' : 'steady';
-    // 오늘 주의할 점 (2026-12-16): 부딪힘 > 넘침 > 누름 > 재물 나눔 > 인연 별 눌림. 없으면 steady.
+    // 용신·희신·기신, 세운·대운과 일진 (2026-12-16, design/yongsin_daeun_rules.md). cx 가 없으면 바뀌지 않는다.
+    var yy = 0, ycl = false, dcl = false;
+    if (cx) {
+      yy = se === cx.yong ? 5 : se === cx.hee ? 3 : se === cx.gi ? -5 : 0;
+      w += yy; hl += yy; lv += yy / 2;
+      ycl = cx.yearB >= 0 && S.branchRelation(dp.b, cx.yearB) === 'clash';
+      var dr = cx.daeunB >= 0 ? S.branchRelation(dp.b, cx.daeunB) : 'none';
+      dcl = dr === 'clash';
+      if (ycl) hl -= 3;
+      if (dcl) w -= 3;
+      if (dr === 'combine') w += 3;
+      f.yongDay = se === cx.yong;
+    }
+    // 오늘 주의할 점 (2026-12-16): 일지 충 > 올해 충 > 대운 충 > 넘침 > 누름 > 재물 나눔 > 인연 별 눌림. 없으면 steady.
     var sig = [];
     if (br === 'clash') sig.push('clash');
+    if (ycl) sig.push('yearclash');
+    if (dcl) sig.push('luckclash');
     if (many >= 0 && se === many) sig.push('excess');
     if (ds === 'power' && !strong) sig.push('pressure');
     if (ds === 'same' && !weak) sig.push('rob');
@@ -208,10 +223,18 @@
   function dayInfo(r, y, m, d, gender) {
     var dp = S.dayPillar(y, m, d), e = S.STEM_ELEMENT[r.dayMaster];
     var rs = rel(e, S.STEM_ELEMENT[dp.s]);
-    var sc = scores(r, gender, dp, S.dayIndex(y, m, d, 997));
+    var cx = luckCtx(r, gender, y, m, d);
+    var sc = scores(r, gender, dp, S.dayIndex(y, m, d, 997), cx);
     var L = S.luckElements(r);
-    return { pillar: dp, rel: rs, idx: sc.idx, factor: sc.factor, text: T.today.rel[rs][S.dayIndex(y, m, d, T.today.rel[rs].length)], mood: T.today.mood[S.STEM_ELEMENT[dp.s]], fill: S.STEM_ELEMENT[dp.s] === L.fill };
+    return { cx: cx, yongDay: !!sc.factor.yongDay, pillar: dp, rel: rs, idx: sc.idx, factor: sc.factor, text: T.today.rel[rs][S.dayIndex(y, m, d, T.today.rel[rs].length)], mood: T.today.mood[S.STEM_ELEMENT[dp.s]], fill: S.STEM_ELEMENT[dp.s] === L.fill };
   }
+  // 용신과 그날의 대운·세운·월운 (luck.js). 용신은 사람마다 한 번만 계산한다.
+  function luckCtx(r, gender, y, m, d) {
+    if (!LK) return null;
+    var ys = r._ys || (r._ys = LK.yongsin(r)), a = LK.at(r, gender, y, m, d);
+    return { ys: ys, at: a, yong: ys.yong, hee: ys.hee, gi: ys.gi, yearB: a.year.b, daeunB: a.daeun ? a.daeun.b : -1 };
+  }
+  function gz(p) { return S.STEMS[p.s] + S.BRANCHES[p.b]; }
   function bars(idx, light, labels) {
     return h('div', { class: 'bars' + (light ? ' light' : '') }, (labels || ['재물운', '건강운', '애정운']).map(function (t, i) {
       return h('div', { class: 'barrow' }, h('span', { text: t }), h('span', { class: 'bar', role: 'img', 'aria-label': t + ' ' + idx[i] + '%' }, h('i', { style: 'width:' + idx[i] + '%' })), h('b', { text: idx[i] + '%' }));
@@ -308,6 +331,23 @@
     many.forEach(function (i) { out.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: EL[i] + ' 기운이 많음' }), paras(T.total.many[i]))); });
     none.forEach(function (i) { out.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: EL[i] + ' 기운이 없음' }), paras(T.total.none[i]))); });
     if (!many.length && !none.length) out.push(h('p', { class: 'small', text: '다섯 기운이 한쪽으로 크게 치우치지 않은 편입니다.' }));
+    if (LK) { // 용신과 대운 (2026-12-16, design/yongsin_daeun_rules.md)
+      var F = T.fortune, ys = LK.yongsin(r), st = ys.strength.state;
+      out.push(h('h2', { class: 'sec', text: '나에게 필요한 기운' }), h('div', { class: 'paper' },
+        h('span', { class: 'tag', text: '용신 ' + EL[ys.yong] + ' · 희신 ' + EL[ys.hee] }),
+        h('p', { style: 'margin-top:8px', text: F.strength[st] + ' ' + F.why[ys.why] }), h('p', { text: F.use[ys.yong] }),
+        ys.johu >= 0 ? h('p', { class: 'small', text: F.johu[String(ys.johu)] }) : null));
+      out.push(h('h2', { class: 'sec', text: '대운의 흐름' }));
+      var tt = today(), a = LK.at(r, p.gender, tt.y, tt.m, tt.d);
+      if (!a.luck) out.push(h('p', { class: 'muted', text: F.noGender }));
+      else {
+        out.push(h('p', { class: 'small', text: F.daeunNote + (a.luck.approx ? ' ' + F.approx : '') }));
+        out.push(h('div', { class: 'daeun' }, a.luck.cycles.slice(0, 8).map(function (c, i) {
+          return h('div', { class: 'drow' + (i === a.luckIndex ? ' now' : '') }, h('span', { class: 'age', text: Math.round(c.fromAge) + '세' }), h('b', { class: 'gz', text: gz(c) }),
+            h('p', { text: (i === a.luckIndex ? '지금 · ' : '') + F.daeun[rel(e, S.STEM_ELEMENT[c.s])] }));
+        })));
+      }
+    }
     out.push(h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/luck', text: '부족한 ' + EL[L.fill] + ' 기운 채우기 →' })));
     out.push(h('p', { class: 'note', text: FUN_NOTE }));
     return out;
@@ -320,7 +360,7 @@
     var r = calc(p); if (!r.ok) return [head('오늘의 운세')];
     var t = today(), di = dayInfo(r, t.y, t.m, t.d, p.gender), D = T.daily, k = di.rel, n = S.dayIndex(t.y, t.m, t.d, 9973);
     function pick(a, off) { return a[(n + off) % a.length]; }
-    var tot = pick(D.total[k], 0), L = S.luckElements(r), G = D.gaeun[L.fill], skip = n % 4;
+    var tot = pick(D.total[k], 0), L = S.luckElements(r), YS = di.cx ? di.cx.ys : null, gel = YS ? YS.yong : L.fill, G = D.gaeun[gel], skip = n % 4;
     var col = pick(G.color, 0), item = pick(G.item, 1), place = pick(G.place, Math.floor(n / 2)), act = pick(G.action, Math.floor(n / 3));
     function three(a) { return a.filter(function (x, i) { return i !== skip; }); }
     function gcard(label, ic, name, sub, why, use) {
@@ -328,6 +368,14 @@
     }
     var swatch = h('span', { class: 'swatch', style: 'background:' + col.hex, 'aria-hidden': 'true' });
     var who = (p.name || '나') + ' · ' + birthLine(p);
+    function luckStrip() { // 오늘을 둘러싼 운: 대운·세운·월운·일진과 용신 (오늘의 운세 기획 Ⅱ·Ⅲ장)
+      if (!di.cx) return null;
+      var a = di.cx.at, cells = [['대운', a.daeun ? gz(a.daeun) : '—'], ['세운', gz(a.year)], ['월운', gz(a.month)], ['일진', gz(a.day)]];
+      var tail = a.daeun ? '' : p.gender ? ' · 대운 시작 전' : ' · 성별을 넣으면 대운이 보여요';
+      return h('section', { class: 'luck-strip', 'aria-label': '오늘을 둘러싼 운' },
+        h('div', { class: 'cells' }, cells.map(function (c) { return h('div', {}, h('span', { text: c[0] }), h('b', { text: c[1] })); })),
+        h('p', { class: 'yl', text: '용신 ' + EL[YS.yong] + ' · 희신 ' + EL[YS.hee] + ' · 기신 ' + EL[YS.gi] + tail }));
+    }
     function cautionCard() { // 오늘 주의할 점 (안 A, 2026-12-16): 기존 내용은 그대로 두고 더한 카드
       var C = D.caution, sig = di.factor.caution, main = sig[0], ch = clashHour(di.pillar.b);
       var chips = sig.slice(0, 2).map(function (x) { return h('span', { text: C.chip[x].replace('{el}', EL[di.factor.many] || '') }); });
@@ -343,6 +391,7 @@
     }
     return [head('오늘의 운세', S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel]),
       h('p', { class: 'who-line', text: who }),
+      luckStrip(),
       h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }),
         h('div', { class: 'en', text: "TODAY'S FORTUNE" }), h('h2', { class: 'tt', text: tot.title }),
         h('div', { class: 'kw' }, tot.keywords.map(function (x) { return h('span', { text: '#' + x }); })),
@@ -354,9 +403,10 @@
           return h('div', { class: 'area' }, icon(a[0]), h('div', {}, h('h3', { text: a[1] }), h('p', { text: a[2] })));
         })),
       cautionCard(),
-      di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
+      di.yongDay ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '용신 날' }), h('p', { text: '오늘은 나에게 필요한 ' + EL[gel] + ' 기운이 들어오는 날입니다. 미뤄 둔 일을 차분히 시작하기 좋습니다.' }))
+        : di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
       h('h2', { class: 'more-title', text: '오늘의 개운법' }),
-      h('p', { class: 'small lead-in', text: '내 사주에 부족한 ' + EL[L.fill] + ' 기운을 오늘 생활 속에서 채워 보세요.' }),
+      h('p', { class: 'small lead-in', text: YS ? '내 사주에 필요한 ' + EL[gel] + ' 기운(용신)을 오늘 생활 속에서 채워 보세요.' : '내 사주에 부족한 ' + EL[L.fill] + ' 기운을 오늘 생활 속에서 채워 보세요.' }),
       h('div', { class: 'gaeun' },
         gcard('추천 색상', swatch, col.name, col.hex, col.why, col.use),
         gcard('추천 소품', icon('g_item'), item.name, null, item.why, item.use),
