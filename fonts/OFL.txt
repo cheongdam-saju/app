@@ -1,1 +1,2 @@
 Noto Serif KR, EB Garamond: SIL Open Font License 1.1 (https://openfontlicense.org)
+Cheongdam Sans (fonts/sans.woff2): Pretendard (Copyright (c) 2021, Kil Hyung-jin, https://github.com/orioncactus/pretendard, Reserved Font Name Pretendard) 에서 쓰는 글자만 담은 파일. SIL Open Font License 1.1.

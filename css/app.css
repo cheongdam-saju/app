@@ -6,12 +6,12 @@
   --ink:#22221E; --gray:#756D60; --line:#D8CEBD;
   --en:"EB Garamond", Georgia, "Times New Roman", serif;
   --serif:"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
-  --sans:"Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --sans:"Cheongdam Sans", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --el0:#4E7458; --el1:#A9583F; --el2:#A8874F; --el3:#7F7D75; --el4:#3E5A6E;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#E9E3D8;font-family:var(--sans);color:var(--ink);line-height:1.6}
+body{margin:0;background:#E9E3D8;font-family:var(--sans);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 .app{position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--ivory);padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:hidden}
