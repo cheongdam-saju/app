@@ -109,7 +109,7 @@
     { k: 'luck', t: '개운법', d: '부족한 기운을 채우는 습관' },
   ];
   function menuCard(m, mini) {
-    return h('a', { class: 'card', href: '#/' + m.k }, icon(m.k), h('div', {}, h('h3', { text: m.t }), h('p', { text: m.d })), pat('wave', 'wv', '#FBF6EE'));
+    return h('a', { class: 'card', href: '#/' + m.k }, icon(m.k), h('div', {}, h('h3', { text: m.t }), h('p', { text: m.d })), h('img', { class: 'wv', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }));
   }
 
   // ---------- 사람 저장 (이 기기에만) ----------
@@ -123,7 +123,7 @@
   }
   function nameOf(p) { return p.name || ROLE[p.role] || '이름 없음'; }
   function birthLine(p) {
-    var s = (p.calendar === 'lunar' ? '음력 ' + (p.leap ? '윤' : '') : '양력 ') + p.y + '.' + pad(p.m) + '.' + pad(p.d);
+    var s = (p.gender === 'female' ? '여성 · ' : p.gender === 'male' ? '남성 · ' : '') + (p.calendar === 'lunar' ? '음력 ' + (p.leap ? '윤' : '') : '양력 ') + p.y + '.' + pad(p.m) + '.' + pad(p.d);
     s += p.unknown ? ' · 시간 모름' : ' · ' + pad(p.hh) + ':' + pad(p.mm);
     var pl = S.placeById(p.place); if (pl.id !== 'seoul') s += ' · ' + pl.ko;
     return s;
@@ -191,7 +191,7 @@
     var t = today(), p = me(), out = [];
     out.push(h('section', { class: 'page-head' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'date', text: dateLine(t) }),
       h('h1', { class: 'title one-line', text: '오늘, 운을 어떻게 쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' })));
-    var card = h('section', { class: 'guide' }, pat('pine', 'pine'), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
+    var card = h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
     var r = p && calc(p);
     if (r && r.ok) {
       var di = dayInfo(r, t.y, t.m, t.d);
@@ -237,7 +237,7 @@
     var r = calc(p); if (!r.ok) return [head('오늘의 운세')];
     var t = today(), di = dayInfo(r, t.y, t.m, t.d);
     return [head('오늘의 운세', S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel]),
-      h('section', { class: 'guide' }, pat('pine', 'pine'), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }), h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)),
+      h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }), h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)),
       h('p', { class: 'small', text: IDX_NOTE }),
       h('div', { class: 'paper' }, h('p', { text: di.mood }), h('h3', { text: '오늘 해 보면 좋은 것' }), h('p', { text: di.text.do }), h('h3', { text: '오늘 덜어 두면 좋은 것' }), h('p', { text: di.text.avoid })),
       di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
@@ -404,6 +404,7 @@
     var form = h('form', { class: 'person', novalidate: true },
       h('label', { class: 'f' }, '이름 (선택)', h('input', { type: 'text', name: 'name', maxlength: 20, placeholder: ROLE[role], value: p.name || '' })),
       h('div', { class: 'f' }, h('span', { class: 'muted', style: 'font-size:13px;font-weight:600', text: '누구인가요' }), seg('role', [['self', '나'], ['partner', '연인·배우자'], ['child', '자녀'], ['other', '가족·지인']], role)),
+      h('div', { class: 'f' }, h('span', { class: 'muted', style: 'font-size:13px;font-weight:600', text: '성별' }), seg('gender', [['female', '여성'], ['male', '남성']], p.gender)),
       seg('calendar', [['solar', '양력'], ['lunar', '음력']], p.calendar),
       h('div', { class: 'f' }, h('span', { class: 'muted', style: 'font-size:13px;font-weight:600', text: '태어난 날' }),
         h('div', { class: 'three' }, h('input', { type: 'number', name: 'y', inputmode: 'numeric', placeholder: '년 (1990)', value: p.y }), h('input', { type: 'number', name: 'm', inputmode: 'numeric', placeholder: '월', value: p.m }), h('input', { type: 'number', name: 'd', inputmode: 'numeric', placeholder: '일', value: p.d })), leap),
@@ -417,7 +418,8 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var f = form, n = function (k) { return f[k].value === '' ? NaN : +f[k].value; };
-      var np = { id: p.id || ('p' + Date.now().toString(36)), role: f.role.value, name: f.name.value.trim().slice(0, 20), calendar: f.calendar.value, leap: f.calendar.value === 'lunar' && f.leap.checked,
+      if (!f.gender.value) { err.textContent = '성별을 선택해 주세요.'; return; }
+      var np = { id: p.id || ('p' + Date.now().toString(36)), role: f.role.value, gender: f.gender.value, name: f.name.value.trim().slice(0, 20), calendar: f.calendar.value, leap: f.calendar.value === 'lunar' && f.leap.checked,
         y: n('y'), m: n('m'), d: n('d'), unknown: unknown.checked, hh: unknown.checked ? 12 : n('hh'), mm: unknown.checked ? 0 : (f.mm.value === '' ? 0 : n('mm')), place: place.value, trueSolar: solar.checked && !unknown.checked };
       var r = calc(np);
       if (!r.ok) { err.textContent = { date: '날짜를 확인해 주세요.', range: '1900년부터 2100년 사이로 입력해 주세요.', time: '시간을 확인해 주세요. 모르면 "시간을 모릅니다"를 눌러 주세요.', 'lunar-date': '음력 날짜를 확인해 주세요.', 'lunar-unsupported': '이 브라우저는 음력 바꾸기를 지원하지 않습니다. 양력으로 입력해 주세요.' }[r.error] || '입력을 확인해 주세요.'; return; }
