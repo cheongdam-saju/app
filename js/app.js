@@ -1,0 +1,461 @@
+/* 청담 화면 코드.
+   - 계산은 saju.js(window.Saju), 글은 texts.js(window.CheongdamTexts).
+   - 생일은 이 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
+   - 주소는 #/ 뒤에 붙는다: #/ 홈, #/total 총운, #/today 오늘, #/wealth 재물, #/career 직업, #/match 궁합,
+     #/intimacy 속궁합, #/child 자녀 진로, #/luck 개운법, #/calendar 캘린더, #/consult 상담, #/my MY 청담,
+     #/person 사람 넣기·고치기, #/menu 전체 메뉴.
+   - 오늘의 운 지표(재물운, 사회운, 관계운 %)는 그날 일진과 내 일간의 관계로 정한 해석 지표다. 확률이 아니다. */
+(function () {
+  'use strict';
+  var S = window.Saju, T = window.CheongdamTexts;
+  var EL = ['나무', '불', '흙', '쇠', '물'], ELH = ['木', '火', '土', '金', '水'];
+  var REL = ['same', 'output', 'wealth', 'power', 'resource'];
+  var GROUPS = ['peer', 'output', 'wealth', 'officer', 'resource'];
+  var WEN = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+  var WKO = ['일', '월', '화', '수', '목', '금', '토'];
+  var ROLE = { self: '나', partner: '연인·배우자', child: '자녀', other: '가족·지인' };
+  var view = document.getElementById('view');
+
+  // ---------- 작은 도구 ----------
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function rel(a, b) { return REL[mod(b - a, 5)]; }
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k === 'html') e.innerHTML = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
+    return e;
+  }
+  function add(e, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; }
+    e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  function paras(list) { return (Array.isArray(list) ? list : [list]).map(function (t) { return h('p', { text: t }); }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function today() { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), w: d.getDay() }; }
+  function dateLine(t) { return t.y + '.' + pad(t.m) + '.' + pad(t.d) + ' · ' + WEN[t.w]; }
+
+  // ---------- 문양 (운문, 수파문, 송문). 같은 선 굵기의 단순한 선으로 그린다 ----------
+  var NS = 'http://www.w3.org/2000/svg';
+  function sv(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function spiral(cx, cy, r, turns, dir) {
+    var d = '', n = 40 * turns;
+    for (var i = 0; i <= n; i++) { var t = i / n, a = dir * t * turns * 2 * Math.PI, rr = r * (1 - t * 0.85); d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); }
+    return d;
+  }
+  var PAT = {
+    cloud: function (s, c) {
+      s.setAttribute('viewBox', '0 0 200 92');
+      var g = sv('g', { fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      g.appendChild(sv('path', { d: 'M38 64 C22 64 20 46 36 45 C34 30 54 25 63 36 C66 18 92 12 103 28 C112 14 140 16 141 36 C152 30 168 38 162 52 C176 52 178 66 164 66' }));
+      [[64, 52, 9, 1.6, 1], [102, 44, 12, 1.8, -1], [138, 52, 8, 1.6, 1]].forEach(function (p) { g.appendChild(sv('path', { d: spiral(p[0], p[1], p[2], p[3], p[4]) })); });
+      g.appendChild(sv('path', { d: 'M6 76 C40 66 70 82 104 72 S160 62 194 74' }));
+      g.appendChild(sv('path', { d: 'M30 84 C60 76 92 88 124 80 S166 74 184 80', 'stroke-width': 1.4 }));
+      s.appendChild(g);
+    },
+    wave: function (s, c, bg) {
+      s.setAttribute('viewBox', '0 0 120 64');
+      var R = 16;
+      [[44, [28, 60, 92]], [56, [12, 44, 76, 108]], [68, [28, 60, 92]]].forEach(function (row) {
+        row[1].forEach(function (cx) {
+          var cy = row[0];
+          s.appendChild(sv('path', { d: 'M' + (cx - R) + ' ' + cy + ' A' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy + 'Z', fill: bg, stroke: 'none' }));
+          [R, R - 4.5, R - 9, R - 13].forEach(function (r) { s.appendChild(sv('path', { d: 'M' + (cx - r) + ' ' + cy + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r) + ' ' + cy, fill: 'none', stroke: c, 'stroke-width': 1.5 })); });
+        });
+      });
+    },
+    pine: function (s, c) {
+      s.setAttribute('viewBox', '0 0 160 100');
+      var g = sv('g', { fill: 'none', stroke: c, 'stroke-linecap': 'round' });
+      g.appendChild(sv('path', { d: 'M158 70 C134 66 120 48 96 46 C76 44 60 56 36 52', 'stroke-width': 2.2 }));
+      g.appendChild(sv('path', { d: 'M158 75 C132 72 118 54 96 52', 'stroke-width': 1.3 }));
+      g.appendChild(sv('path', { d: 'M110 50 C106 38 96 30 86 26', 'stroke-width': 1.6 }));
+      g.appendChild(sv('path', { d: 'M76 48 C70 62 60 70 50 74', 'stroke-width': 1.6 }));
+      [[38, 50, 17], [86, 26, 18], [66, 44, 15], [50, 74, 14], [120, 40, 14]].forEach(function (p) {
+        for (var a = -168; a <= -12; a += 13) { var r = a * Math.PI / 180; g.appendChild(sv('line', { x1: p[0], y1: p[1], x2: (p[0] + p[2] * Math.cos(r)).toFixed(1), y2: (p[1] + p[2] * Math.sin(r)).toFixed(1), 'stroke-width': 1.1 })); }
+      });
+      s.appendChild(g);
+    }
+  };
+  function pat(kind, cls, bg) { var s = sv('svg', { class: cls, 'aria-hidden': 'true' }); PAT[kind](s, kind === 'pine' ? '#D9BE86' : '#B89A60', bg || '#F7F0E6'); return s; }
+
+  // ---------- 메뉴 아이콘 ----------
+  var IC = {
+    total: '<rect x="7" y="4" width="20" height="26" rx="2"/><path d="M11 4v26"/><rect x="14.5" y="8" width="9" height="15" rx="1"/><text x="19" y="14.6" font-size="5.6" text-anchor="middle" fill="currentColor" stroke="none" font-family="serif" font-weight="700">四</text><text x="19" y="21" font-size="5.6" text-anchor="middle" fill="currentColor" stroke="none" font-family="serif" font-weight="700">柱</text>',
+    today: '<rect x="5" y="7" width="24" height="22" rx="3"/><path d="M5 13h24M11 4v6M23 4v6"/><path d="M10 18h3M15.5 18h3M21 18h3M10 23h3M15.5 23h3"/>',
+    wealth: '<ellipse cx="14" cy="26" rx="9" ry="3"/><path d="M5 26v-4M23 26v-4"/><ellipse cx="14" cy="22" rx="9" ry="3"/><path d="M5 22v-4M23 22v-4"/><ellipse cx="14" cy="18" rx="9" ry="3"/><circle cx="25" cy="10" r="5"/>',
+    career: '<rect x="4" y="10" width="26" height="18" rx="3"/><path d="M12 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M4 17h26"/><rect x="14.5" y="15" width="5" height="4" rx="1"/>',
+    match: '<circle cx="12" cy="14" r="6.5"/><circle cx="22" cy="14" r="6.5"/><path d="M9 26c2-2 5-3 8-3s6 1 8 3"/>',
+    intimacy: '<path d="M17 28s-10-6-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z"/><path d="M13 15c1-1.5 2.5-2 4-1.5"/>',
+    child: '<circle cx="17" cy="9" r="4"/><path d="M9 29c0-6 3.5-10 8-10s8 4 8 10"/><path d="M6 14l3 2M28 14l-3 2"/>',
+    luck: '<path d="M17 4v6M17 24v6M4 17h6M24 17h6"/><circle cx="17" cy="17" r="6"/><path d="M8 8l3 3M26 8l-3 3M8 26l3-3M26 26l-3-3"/>',
+  };
+  function icon(k) { var s = sv('svg', { class: 'ic', viewBox: '0 0 34 34', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s.innerHTML = IC[k]; return s; }
+  var MENU = [
+    { k: 'total', t: '사주팔자 총운', d: '타고난 기질과 인생의 큰 흐름' },
+    { k: 'today', t: '오늘의 운세', d: '오늘의 운 흐름과 활용 가이드' },
+    { k: 'wealth', t: '재물운', d: '재물의 흐름과 투자 타이밍' },
+    { k: 'career', t: '직업운', d: '이직 · 승진 · 커리어 방향' },
+    { k: 'match', t: '궁합', d: '두 사람의 기운이 만나는 결' },
+    { k: 'intimacy', t: '속궁합', d: '가까워지는 온도와 리듬' },
+    { k: 'child', t: '자녀 진로', d: '아이의 성향과 맞는 배움' },
+    { k: 'luck', t: '개운법', d: '부족한 기운을 채우는 습관' },
+  ];
+  function menuCard(m, mini) {
+    return h('a', { class: 'card', href: '#/' + m.k }, icon(m.k), h('div', {}, h('h3', { text: m.t }), h('p', { text: m.d })), pat('wave', 'wv', '#FBF6EE'));
+  }
+
+  // ---------- 사람 저장 (이 기기에만) ----------
+  var KEY = 'cheongdam.people.v1';
+  function load() { try { var l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function save(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) { } }
+  function me() { var l = load(); return l.filter(function (p) { return p.role === 'self'; })[0] || null; }
+  function byId(id) { return load().filter(function (p) { return p.id === id; })[0] || null; }
+  function calc(p) {
+    return S.compute({ calendar: p.calendar, leap: p.leap, year: p.y, month: p.m, day: p.d, hour: p.hh, minute: p.mm, unknownTime: p.unknown, place: p.place, trueSolar: p.trueSolar });
+  }
+  function nameOf(p) { return p.name || ROLE[p.role] || '이름 없음'; }
+  function birthLine(p) {
+    var s = (p.calendar === 'lunar' ? '음력 ' + (p.leap ? '윤' : '') : '양력 ') + p.y + '.' + pad(p.m) + '.' + pad(p.d);
+    s += p.unknown ? ' · 시간 모름' : ' · ' + pad(p.hh) + ':' + pad(p.mm);
+    var pl = S.placeById(p.place); if (pl.id !== 'seoul') s += ' · ' + pl.ko;
+    return s;
+  }
+
+  // ---------- 지표와 고르기 ----------
+  // 관계마다 기본값 [재물운, 사회운, 관계운]. 천간 관계가 중심이고 지지 관계가 1/3쯤 더해지며, 날마다 ±4 안에서 조금씩 달라진다.
+  var BASE = { same: [62, 70, 84], output: [70, 80, 76], wealth: [84, 68, 66], power: [64, 86, 68], resource: [66, 74, 80] };
+  function dayInfo(r, y, m, d) {
+    var dp = S.dayPillar(y, m, d), e = S.STEM_ELEMENT[r.dayMaster];
+    var rs = rel(e, S.STEM_ELEMENT[dp.s]), rb = rel(e, S.BRANCH_ELEMENT[dp.b]);
+    var n = S.dayIndex(y, m, d, 997);
+    var idx = [0, 1, 2].map(function (k) { return Math.max(50, Math.min(95, Math.round(BASE[rs][k] + (BASE[rb][k] - 70) / 3 + ((n * 7 + k * 13) % 9) - 4))); });
+    var L = S.luckElements(r);
+    return { pillar: dp, rel: rs, idx: idx, text: T.today.rel[rs][S.dayIndex(y, m, d, T.today.rel[rs].length)], mood: T.today.mood[S.STEM_ELEMENT[dp.s]], fill: S.STEM_ELEMENT[dp.s] === L.fill };
+  }
+  function bars(idx, light) {
+    return h('div', { class: 'bars' + (light ? ' light' : '') }, ['재물운', '사회운', '관계운'].map(function (t, i) {
+      return h('div', { class: 'barrow' }, h('span', { text: t }), h('span', { class: 'bar', role: 'img', 'aria-label': t + ' ' + idx[i] + '%' }, h('i', { style: 'width:' + idx[i] + '%' })), h('b', { text: idx[i] + '%' }));
+    }));
+  }
+  var IDX_NOTE = '수치는 명리학적 해석 지표이며, 검증된 확률이 아닙니다.';
+  var FUN_NOTE = '청담의 풀이는 명리학을 바탕으로 한 해석입니다. 삶의 결정은 여러 사정을 함께 살펴 스스로 내려 주세요.';
+  function monthStem(y, m) { // 그달 15일 낮 기준 월주 (절기로 바뀌므로 달 초는 앞 달 흐름일 수 있다)
+    var r = S.compute({ calendar: 'solar', year: y, month: m, day: 15, hour: 12, minute: 0, place: 'seoul' });
+    return r.ok ? r.pillars.month : null;
+  }
+
+  // ---------- 공통 화면 조각 ----------
+  function head(title, lead) {
+    return h('div', { class: 'page-head' }, pat('cloud', 'cloud'), h('div', { class: 'date', text: dateLine(today()) }), h('h1', { class: 'title', text: title }), lead ? h('p', { class: 'lead', text: lead }) : null);
+  }
+  function needPerson(title, lead, role, back) {
+    return [head(title, lead), h('div', { class: 'paper' }, h('p', { text: role === 'self' ? '먼저 생일을 넣어 주세요. 생일은 이 기기에만 저장되고 어디로도 보내지 않습니다.' : (role === 'child' ? '자녀의 생일을 넣어 주세요.' : '상대의 생일을 넣어 주세요.') + ' 생일은 이 기기에만 저장됩니다.' }),
+      h('a', { class: 'btn wide', href: '#/person?role=' + role + '&back=' + back, text: role === 'self' ? '내 생일 넣기' : '생일 넣기' }))];
+  }
+  function picker(role, selId, back) {
+    var list = load().filter(function (p) { return role === 'child' ? p.role === 'child' : p.role !== 'self'; });
+    return h('div', { class: 'who-pick', role: 'group', 'aria-label': '사람 고르기' },
+      list.map(function (p) { return h('button', { type: 'button', 'aria-pressed': p.id === selId ? 'true' : 'false', text: nameOf(p), onclick: function () { go(back + '?id=' + p.id); } }); }),
+      h('button', { type: 'button', text: '+ 새로 넣기', onclick: function () { go('person?role=' + role + '&back=' + back); } }));
+  }
+  function pillarsView(r) {
+    var cols = [['시주', r.pillars.hour], ['일주', r.pillars.day], ['월주', r.pillars.month], ['년주', r.pillars.year]];
+    return h('div', { class: 'pillars' }, cols.map(function (c, i) {
+      var p = c[1];
+      if (!p) return h('div', { class: 'pillar' }, h('span', { class: 'lab', text: c[0] }), h('span', { class: 'none', text: '모름' }));
+      var se = S.STEM_ELEMENT[p.s], be = S.BRANCH_ELEMENT[p.b];
+      return h('div', { class: 'pillar' + (i === 1 ? ' day' : '') }, h('span', { class: 'lab', text: c[0] }),
+        h('span', { class: 'ch c' + se, text: S.STEMS[p.s] }), h('span', { class: 'el', text: EL[se] }),
+        h('span', { class: 'ch c' + be, text: S.BRANCHES[p.b] }), h('span', { class: 'el', text: EL[be] }));
+    }));
+  }
+  function elementBars(r) {
+    var max = Math.max.apply(null, r.elements) || 1;
+    return h('div', { class: 'elbars' }, r.elements.map(function (n, i) {
+      return h('div', { class: 'elrow' }, h('span', { class: 'c' + i, text: EL[i] }), h('span', { class: 'bar' }, h('i', { style: 'width:' + Math.round(n / max * 100) + '%;background:var(--el' + i + ')' })), h('b', { text: n }));
+    }));
+  }
+
+  // ---------- 화면들 ----------
+  var pages = {};
+
+  pages.home = function () {
+    var t = today(), p = me(), out = [];
+    out.push(h('section', { class: 'page-head' }, pat('cloud', 'cloud'), h('div', { class: 'date', text: dateLine(t) }),
+      h('h1', { class: 'title', html: '오늘, 운을 어떻게<br>쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' })));
+    var card = h('section', { class: 'guide' }, pat('pine', 'pine'), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
+    var r = p && calc(p);
+    if (r && r.ok) {
+      var di = dayInfo(r, t.y, t.m, t.d);
+      add(card, [h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)]);
+      out.push(card, h('p', { class: 'small', text: IDX_NOTE }));
+    } else {
+      add(card, [h('p', { class: 'msg', text: '생일을 넣으시면 오늘의 일진과 당신의 일간으로 하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '내 생일 넣기' })]);
+      out.push(card, h('p', { class: 'small', text: '생일은 이 기기에만 저장되며, 가입 없이 쓸 수 있습니다.' }));
+    }
+    out.push(h('section', { class: 'menu', 'aria-label': '주요 풀이' }, MENU.slice(0, 4).map(function (m) { return menuCard(m); })));
+    out.push(h('h2', { class: 'more-title', text: '두 사람과 가족, 그리고 개운' }));
+    out.push(h('section', { class: 'menu mini', 'aria-label': '더 보기' }, MENU.slice(4).map(function (m) { return menuCard(m, true); })));
+    return out;
+  };
+
+  pages.menu = function () {
+    return [head('전체 메뉴', '보고 싶은 풀이를 골라 주세요.'), h('section', { class: 'menu mini' }, MENU.map(function (m) { return menuCard(m, true); })),
+      h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '캘린더' }), h('a', { class: 'btn ghost small-btn', href: '#/my', text: 'MY 청담' }))];
+  };
+
+  pages.total = function () {
+    var p = me(); if (!p) return needPerson('사주팔자 총운', '타고난 기질과 인생의 큰 흐름', 'self', 'total');
+    var r = calc(p); if (!r.ok) return [head('사주팔자 총운'), h('p', { text: '생일을 다시 확인해 주세요.' })];
+    var D = T.total.dayMaster[r.dayMaster], e = S.STEM_ELEMENT[r.dayMaster], L = S.luckElements(r);
+    var out = [head('사주팔자 총운', nameOf(p) + ' · ' + birthLine(p)), pillarsView(r)];
+    if (r.notes.unknownTime) out.push(h('p', { class: 'small', text: '태어난 시간을 몰라 시주는 비워 두고 여섯 글자로 풀었습니다.' }));
+    out.push(h('div', { class: 'paper' }, h('div', { class: 'tag', text: S.STEMS[r.dayMaster] + ELH[e] + ' 일간' }), h('h3', { text: D.title }),
+      h('div', { class: 'kw' }, D.keywords.map(function (k) { return h('span', { text: k }); })), paras(D.nature)));
+    out.push(h('h2', { class: 'sec', text: '인생의 큰 흐름' }), h('div', { class: 'paper' }, paras(D.flow)));
+    out.push(h('h2', { class: 'sec', text: '다섯 기운의 균형' }), elementBars(r));
+    var many = r.elements.map(function (n, i) { return n >= 3 ? i : -1; }).filter(function (i) { return i >= 0; });
+    var none = r.elements.map(function (n, i) { return n === 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+    many.forEach(function (i) { out.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: EL[i] + ' 기운이 많음' }), paras(T.total.many[i]))); });
+    none.forEach(function (i) { out.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: EL[i] + ' 기운이 없음' }), paras(T.total.none[i]))); });
+    if (!many.length && !none.length) out.push(h('p', { class: 'small', text: '다섯 기운이 한쪽으로 크게 치우치지 않은 편입니다.' }));
+    out.push(h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/luck', text: '부족한 ' + EL[L.fill] + ' 기운 채우기 →' })));
+    out.push(h('p', { class: 'note', text: FUN_NOTE }));
+    return out;
+  };
+
+  pages.today = function () {
+    var p = me(); if (!p) return needPerson('오늘의 운세', '오늘의 운 흐름과 활용 가이드', 'self', 'today');
+    var r = calc(p); if (!r.ok) return [head('오늘의 운세')];
+    var t = today(), di = dayInfo(r, t.y, t.m, t.d);
+    return [head('오늘의 운세', S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel]),
+      h('section', { class: 'guide' }, pat('pine', 'pine'), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }), h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)),
+      h('p', { class: 'small', text: IDX_NOTE }),
+      h('div', { class: 'paper' }, h('p', { text: di.mood }), h('h3', { text: '오늘 해 보면 좋은 것' }), h('p', { text: di.text.do }), h('h3', { text: '오늘 덜어 두면 좋은 것' }), h('p', { text: di.text.avoid })),
+      di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
+      h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '이달의 흐름 보기 →' })),
+      h('p', { class: 'note', text: FUN_NOTE })];
+  };
+
+  pages.wealth = function () {
+    var p = me(); if (!p) return needPerson('재물운', '재물의 흐름과 투자 타이밍', 'self', 'wealth');
+    var r = calc(p); if (!r.ok) return [head('재물운')];
+    var g = T.wealth.group[GROUPS.indexOf(S.strongestGroup(r))], e = S.STEM_ELEMENT[r.dayMaster], t = today();
+    var rows = [];
+    for (var i = 0; i < 12; i++) {
+      var y = t.y + Math.floor((t.m - 1 + i) / 12), m = (t.m - 1 + i) % 12 + 1, mp = monthStem(y, m);
+      if (!mp) continue;
+      var M = T.wealth.timing.month[rel(e, S.STEM_ELEMENT[mp.s])];
+      rows.push(h('div', { class: 'mrow' + (i === 0 ? ' now' : '') }, h('b', { text: (y !== t.y ? String(y).slice(2) + '년 ' : '') + m + '월' }), h('span', { class: 'tag', text: M.label }), h('span', { class: 'muted', text: S.STEMS[mp.s] + S.BRANCHES[mp.b] + '월' })));
+    }
+    var now = monthStem(t.y, t.m), NM = now && T.wealth.timing.month[rel(e, S.STEM_ELEMENT[now.s])];
+    return [head('재물운', '재물의 흐름과 투자 타이밍'),
+      h('div', { class: 'paper' }, h('h3', { text: g.title }), paras(g.flow)),
+      h('h2', { class: 'sec', text: '재물을 잘 쓰고 지키는 법' }), h('div', { class: 'paper' }, paras(g.use)),
+      h('h2', { class: 'sec', text: '투자 타이밍' }), h('p', { class: 'muted', text: T.wealth.timing.intro }),
+      NM ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '이달 · ' + NM.label }), h('p', { style: 'margin-top:8px', text: NM.text })) : null,
+      h('div', { class: 'months' }, rows),
+      h('p', { class: 'small', text: '달은 절기로 바뀌므로 그달 초순은 앞 달의 흐름이 이어질 수 있습니다.' }),
+      h('p', { class: 'note', text: T.wealth.timing.note })];
+  };
+
+  pages.career = function () {
+    var p = me(); if (!p) return needPerson('직업운', '이직 · 승진 · 커리어 방향', 'self', 'career');
+    var r = calc(p); if (!r.ok) return [head('직업운')];
+    var g = T.career.group[GROUPS.indexOf(S.strongestGroup(r))];
+    return [head('직업운', '이직 · 승진 · 커리어 방향'),
+      h('div', { class: 'paper' }, h('h3', { text: g.title }), paras(g.body), h('p', { class: 'muted', text: T.career.dayMaster[r.dayMaster] })),
+      h('h2', { class: 'sec', text: '잘 맞는 일의 환경' }), h('div', { class: 'paper' }, h('ul', { class: 'list' }, g.fit.map(function (x) { return h('li', { text: x }); }))),
+      h('h2', { class: 'sec', text: '이직 · 승진을 생각할 때' }), h('div', { class: 'paper' }, paras(g.move)),
+      h('p', { class: 'note', text: FUN_NOTE })];
+  };
+
+  function pairPage(kind, title, lead, q) {
+    var p = me(); if (!p) return needPerson(title, lead, 'self', kind);
+    var others = load().filter(function (x) { return x.role !== 'self'; });
+    var other = q.id ? byId(q.id) : (others.filter(function (x) { return x.role === 'partner'; })[0] || others[0]);
+    if (!other) return needPerson(title, lead, 'partner', kind);
+    var a = calc(p), b = calc(other); if (!a.ok || !b.ok) return [head(title), h('p', { text: '생일을 다시 확인해 주세요.' })];
+    var ea = S.STEM_ELEMENT[a.dayMaster], eb = S.STEM_ELEMENT[b.dayMaster], rr = rel(ea, eb);
+    var out = [head(title, lead), picker('partner', other.id, kind),
+      h('p', { class: 'muted', text: nameOf(p) + ' ' + S.STEMS[a.dayMaster] + ELH[ea] + ' · ' + nameOf(other) + ' ' + S.STEMS[b.dayMaster] + ELH[eb] })];
+    if (kind === 'match') {
+      var M = T.match.rel[rr], br = S.branchRelation(a.pillars.day.b, b.pillars.day.b);
+      out.push(h('div', { class: 'paper' }, h('h3', { text: M.title }), paras(M.body), h('p', { class: 'muted', text: M.tip })),
+        h('h2', { class: 'sec', text: '두 사람의 하루 리듬' }), h('div', { class: 'paper' }, h('p', { text: T.match.branch[br] })),
+        S.stemsCombine(a.dayMaster, b.dayMaster) ? h('p', { class: 'small', text: '두 사람의 일간이 서로 끌어당기는 짝(천간합)을 이룹니다.' }) : null,
+        h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/intimacy?id=' + other.id, text: '속궁합도 보기 →' })));
+    } else {
+      var I = T.intimacy.rel[rr];
+      out.push(h('p', { class: 'small', text: T.intimacy.intro }),
+        h('div', { class: 'paper' }, h('h3', { text: I.title }), paras(I.body), h('p', { class: 'muted', text: I.tip })),
+        h('h2', { class: 'sec', text: '각자 다가가는 방식' }),
+        h('div', { class: 'paper' }, h('p', {}, h('b', { text: nameOf(p) + ' ' }), T.intimacy.element[ea]), h('p', {}, h('b', { text: nameOf(other) + ' ' }), T.intimacy.element[eb])));
+    }
+    out.push(h('p', { class: 'note', text: FUN_NOTE }));
+    return out;
+  }
+  pages.match = function (q) { return pairPage('match', '궁합', '두 사람의 기운이 만나는 결', q); };
+  pages.intimacy = function (q) { return pairPage('intimacy', '속궁합', '가까워지는 온도와 리듬', q); };
+
+  pages.child = function (q) {
+    var kids = load().filter(function (x) { return x.role === 'child'; });
+    var c = q.id ? byId(q.id) : kids[0];
+    if (!c) return needPerson('자녀 진로', '아이의 성향과 맞는 배움', 'child', 'child');
+    var r = calc(c); if (!r.ok) return [head('자녀 진로')];
+    var g = T.child.group[GROUPS.indexOf(S.strongestGroup(r))];
+    return [head('자녀 진로', '아이의 성향과 맞는 배움'), picker('child', c.id, 'child'),
+      h('div', { class: 'paper' }, h('h3', { text: g.title }), paras(g.nature), h('p', { class: 'muted', text: T.child.element[S.STEM_ELEMENT[r.dayMaster]] })),
+      h('h2', { class: 'sec', text: '잘 맞는 배움 환경' }), h('div', { class: 'paper' }, h('ul', { class: 'list' }, g.env.map(function (x) { return h('li', { text: x }); }))),
+      h('h2', { class: 'sec', text: '부모가 해 줄 수 있는 것' }), h('div', { class: 'paper' }, paras(g.parent)),
+      h('p', { class: 'note', text: T.child.note })];
+  };
+
+  pages.luck = function () {
+    var p = me(); if (!p) return needPerson('개운법', '부족한 기운을 채우는 습관', 'self', 'luck');
+    var r = calc(p); if (!r.ok) return [head('개운법')];
+    var L = S.luckElements(r), F = T.luck.fill[L.fill], M = L.many >= 0 ? T.luck.many[L.many] : null, t = today();
+    var days = [], n = new Date(t.y, t.m, 0).getDate();
+    for (var d = 1; d <= n; d++) if (S.STEM_ELEMENT[S.dayPillar(t.y, t.m, d).s] === L.fill) days.push(d);
+    return [head('개운법', '부족한 ' + EL[L.fill] + ' 기운을 채우는 습관'),
+      h('div', { class: 'paper' }, h('h3', { text: F.title }), paras(F.body),
+        h('ul', { class: 'list' }, T.luck.labels.map(function (l, i) { return h('li', {}, h('b', { text: l + ' ' }), F.items[i]); })), h('p', { class: 'muted', style: 'margin-top:10px', text: F.tip })),
+      M ? [h('h2', { class: 'sec', text: '넘치는 ' + EL[L.many] + ' 기운 고르기' }), h('div', { class: 'paper' }, h('h3', { text: M.title }), paras(M.body))] : null,
+      h('h2', { class: 'sec', text: '이달의 채움 날' }), h('p', { class: 'muted', text: T.luck.fillDay }),
+      h('div', { class: 'paper' }, h('p', { text: days.map(function (d) { return t.m + '월 ' + d + '일'; }).join(', ') || '이달에는 없습니다.' })),
+      h('p', { class: 'note', text: T.luck.note })];
+  };
+
+  var calState = null;
+  pages.calendar = function () {
+    var p = me(); if (!p) return needPerson('캘린더', '날마다의 기운과 채움 날', 'self', 'calendar');
+    var r = calc(p); if (!r.ok) return [head('캘린더')];
+    var t = today();
+    if (!calState) calState = { y: t.y, m: t.m, sel: t.d };
+    var y = calState.y, m = calState.m, first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate();
+    var detail = h('div', { class: 'detail' });
+    function show(d) {
+      calState.sel = d; detail.innerHTML = '';
+      grid.querySelectorAll('button').forEach(function (b) { b.classList.toggle('sel', +b.dataset.d === d); });
+      var di = dayInfo(r, y, m, d), w = new Date(y, m - 1, d).getDay();
+      add(detail, h('div', { class: 'paper' }, h('div', { class: 'date', text: y + '.' + pad(m) + '.' + pad(d) + ' · ' + WEN[w] }),
+        h('h3', { text: S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel] }), h('p', { text: T.calendar.line[di.rel] }), h('p', { text: di.text.headline }), bars(di.idx, true),
+        di.fill ? h('p', { class: 'small', text: '채움 날 · ' + T.luck.fillDay }) : null));
+    }
+    var grid = h('div', { class: 'calgrid' }, WKO.map(function (w) { return h('div', { class: 'wd', text: w }); }));
+    for (var i = 0; i < first; i++) grid.appendChild(h('div'));
+    for (var d = 1; d <= n; d++) {
+      var di = dayInfo(r, y, m, d), isToday = y === t.y && m === t.m && d === t.d;
+      grid.appendChild(h('button', { type: 'button', 'data-d': d, class: (isToday ? 'today ' : '') + ((first + d - 1) % 7 === 0 ? 'sun' : ''), 'aria-label': m + '월 ' + d + '일 ' + T.calendar.label[di.rel] + (di.fill ? ' (채움 날)' : ''), onclick: (function (dd) { return function () { show(dd); }; })(d) },
+        h('span', { class: 'n', text: d }), h('span', { class: 'lb', text: T.calendar.label[di.rel] }), di.fill ? h('i', { class: 'filldot', 'aria-hidden': 'true' }) : null));
+    }
+    function move(k) { var mm = m + k, yy = y; if (mm < 1) { mm = 12; yy--; } if (mm > 12) { mm = 1; yy++; } calState = { y: yy, m: mm, sel: yy === t.y && mm === t.m ? t.d : 1 }; render(); }
+    var out = [head('캘린더', '날마다의 기운과 채움 날'),
+      h('div', { class: 'calhead' }, h('button', { type: 'button', 'aria-label': '이전 달', text: '‹', onclick: function () { move(-1); } }), h('b', { text: y + '년 ' + m + '월' }), h('button', { type: 'button', 'aria-label': '다음 달', text: '›', onclick: function () { move(1); } })),
+      grid, h('div', { class: 'legend' }, h('i'), '채움 날: 부족한 ' + EL[S.luckElements(r).fill] + ' 기운이 들어오는 날'), detail];
+    setTimeout(function () { show(Math.min(calState.sel, n)); }, 0);
+    return out;
+  };
+
+  pages.consult = function () {
+    return [head('상담', '1:1 상담은 준비 중입니다.'),
+      h('div', { class: 'paper' }, h('p', { text: '명리 상담가와 나누는 1:1 상담을 준비하고 있습니다. 문을 열면 이곳에서 알려 드리겠습니다.' }), h('p', { class: 'muted', text: '그동안 아래 풀이로 먼저 흐름을 살펴보세요.' })),
+      h('section', { class: 'menu mini' }, MENU.map(function (m) { return menuCard(m, true); }))];
+  };
+
+  pages.my = function () {
+    var list = load();
+    return [head('MY 청담', '저장한 사람과 이용 안내'),
+      h('div', { class: 'people' }, list.length ? list.map(function (p) {
+        return h('div', { class: 'person-row' }, h('div', {}, h('div', { class: 'nm', text: nameOf(p) + (p.role === 'self' ? '' : ' · ' + ROLE[p.role]) }), h('div', { class: 'bd', text: birthLine(p) })),
+          h('div', { class: 'acts' }, h('a', { href: '#/person?id=' + p.id + '&back=my', text: '고치기' }),
+            h('button', { type: 'button', text: '지우기', onclick: function () { if (confirm(nameOf(p) + '의 생일을 이 기기에서 지울까요?')) { save(load().filter(function (x) { return x.id !== p.id; })); render(); } } })));
+      }) : h('p', { class: 'muted', text: '아직 저장한 사람이 없습니다.' })),
+      h('div', { class: 'row-btns' }, me() ? null : h('a', { class: 'btn small-btn', href: '#/person?role=self&back=my', text: '내 생일 넣기' }),
+        h('a', { class: 'btn ghost small-btn', href: '#/person?role=partner&back=my', text: '+ 연인·배우자' }), h('a', { class: 'btn ghost small-btn', href: '#/person?role=child&back=my', text: '+ 자녀' }), h('a', { class: 'btn ghost small-btn', href: '#/person?role=other&back=my', text: '+ 가족·지인' })),
+      h('h2', { class: 'sec', text: '개인 정보' }),
+      h('div', { class: 'paper' }, h('p', { text: '생일은 이 기기의 브라우저에만 저장됩니다. 청담은 생일을 서버로 보내거나 모으지 않으며, 가입도 필요 없습니다.' }), h('p', { class: 'muted', text: '브라우저의 사이트 데이터를 지우면 저장한 생일도 함께 지워집니다.' })),
+      h('h2', { class: 'sec', text: '풀이에 대하여' }),
+      h('div', { class: 'paper' }, h('p', { text: '만세력은 절기와 태어난 곳의 시간대, 서머타임을 따져 셉니다. 풀이는 명리학적 해석이며 재미와 참고용입니다.' }), h('p', { class: 'muted', text: IDX_NOTE }), h('p', { class: 'muted', text: T.wealth.timing.note }))];
+  };
+
+  pages.person = function (q) {
+    var editing = q.id ? byId(q.id) : null, role = editing ? editing.role : (q.role || 'self');
+    if (role === 'self' && !editing && me()) { editing = me(); }
+    var p = editing || { role: role, calendar: 'solar', leap: false, y: '', m: '', d: '', hh: '', mm: '', unknown: false, place: 'seoul', trueSolar: false, name: '' };
+    var err = h('p', { class: 'err', 'aria-live': 'polite' });
+    function seg(name, opts, val) { return h('div', { class: 'seg' }, opts.map(function (o) { return h('label', {}, h('input', { type: 'radio', name: name, value: o[0], checked: o[0] === val }), o[1]); })); }
+    var kr = S.PLACES.filter(function (x) { return x.kr; }), ab = S.PLACES.filter(function (x) { return !x.kr; });
+    var place = h('select', { name: 'place' }, h('optgroup', { label: '한국' }, kr.map(function (x) { return h('option', { value: x.id, selected: x.id === p.place, text: x.ko }); })), h('optgroup', { label: '해외' }, ab.map(function (x) { return h('option', { value: x.id, selected: x.id === p.place, text: x.ko }); })));
+    var unknown = h('input', { type: 'checkbox', name: 'unknown', checked: !!p.unknown });
+    var hh = h('input', { type: 'number', name: 'hh', inputmode: 'numeric', min: 0, max: 23, placeholder: '시 (0~23)', value: p.unknown ? '' : p.hh });
+    var mm = h('input', { type: 'number', name: 'mm', inputmode: 'numeric', min: 0, max: 59, placeholder: '분', value: p.unknown ? '' : p.mm });
+    var solar = h('input', { type: 'checkbox', name: 'trueSolar', checked: !!p.trueSolar });
+    var leap = h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'leap', checked: !!p.leap }), '윤달');
+    function sync() { hh.disabled = mm.disabled = solar.disabled = unknown.checked; leap.hidden = form.calendar.value !== 'lunar'; }
+    var form = h('form', { class: 'person', novalidate: true },
+      h('label', { class: 'f' }, '이름 (선택)', h('input', { type: 'text', name: 'name', maxlength: 20, placeholder: ROLE[role], value: p.name || '' })),
+      h('div', { class: 'f' }, h('span', { class: 'muted', style: 'font-size:13px;font-weight:600', text: '누구인가요' }), seg('role', [['self', '나'], ['partner', '연인·배우자'], ['child', '자녀'], ['other', '가족·지인']], role)),
+      seg('calendar', [['solar', '양력'], ['lunar', '음력']], p.calendar),
+      h('div', { class: 'f' }, h('span', { class: 'muted', style: 'font-size:13px;font-weight:600', text: '태어난 날' }),
+        h('div', { class: 'three' }, h('input', { type: 'number', name: 'y', inputmode: 'numeric', placeholder: '년 (1990)', value: p.y }), h('input', { type: 'number', name: 'm', inputmode: 'numeric', placeholder: '월', value: p.m }), h('input', { type: 'number', name: 'd', inputmode: 'numeric', placeholder: '일', value: p.d })), leap),
+      h('div', { class: 'f' }, h('span', { class: 'muted', style: 'font-size:13px;font-weight:600', text: '태어난 시간' }), h('div', { class: 'two' }, hh, mm), h('label', { class: 'check' }, unknown, '시간을 모릅니다')),
+      h('label', { class: 'f' }, '태어난 곳', place),
+      h('label', { class: 'check' }, solar, '태어난 곳의 경도로 시간 보정 (진태양시)'),
+      err,
+      h('button', { class: 'btn wide', type: 'submit', text: '저장하고 풀이 보기' }),
+      h('p', { class: 'small', text: '생일은 이 기기에만 저장되고 어디로도 보내지 않습니다.' }));
+    form.addEventListener('change', sync);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = form, n = function (k) { return f[k].value === '' ? NaN : +f[k].value; };
+      var np = { id: p.id || ('p' + Date.now().toString(36)), role: f.role.value, name: f.name.value.trim().slice(0, 20), calendar: f.calendar.value, leap: f.calendar.value === 'lunar' && f.leap.checked,
+        y: n('y'), m: n('m'), d: n('d'), unknown: unknown.checked, hh: unknown.checked ? 12 : n('hh'), mm: unknown.checked ? 0 : (f.mm.value === '' ? 0 : n('mm')), place: place.value, trueSolar: solar.checked && !unknown.checked };
+      var r = calc(np);
+      if (!r.ok) { err.textContent = { date: '날짜를 확인해 주세요.', range: '1900년부터 2100년 사이로 넣어 주세요.', time: '시간을 확인해 주세요. 모르면 "시간을 모릅니다"를 눌러 주세요.', 'lunar-date': '음력 날짜를 확인해 주세요.', 'lunar-unsupported': '이 브라우저는 음력 바꾸기를 지원하지 않습니다. 양력으로 넣어 주세요.' }[r.error] || '입력을 확인해 주세요.'; return; }
+      var l = load().filter(function (x) { return x.id !== np.id; });
+      if (np.role === 'self') l.forEach(function (x) { if (x.role === 'self') x.role = 'other'; });
+      l.push(np); save(l);
+      var back = q.back || '';
+      go(back && back !== 'my' && np.role !== 'self' ? back + '?id=' + np.id : back);
+    });
+    setTimeout(sync, 0);
+    return [head(editing ? '생일 고치기' : '생일 넣기', '양력이나 음력으로 넣어 주세요. 시간을 모르면 비워 두셔도 됩니다.'), h('div', { class: 'paper' }, form)];
+  };
+
+  // ---------- 주소 ----------
+  function parse() {
+    var raw = location.hash.replace(/^#\/?/, ''), qi = raw.indexOf('?'), name = qi < 0 ? raw : raw.slice(0, qi), q = {};
+    if (qi >= 0) raw.slice(qi + 1).split('&').forEach(function (kv) { var a = kv.split('='); if (a[0]) q[decodeURIComponent(a[0])] = decodeURIComponent(a[1] || ''); });
+    return { name: name || 'home', q: q };
+  }
+  function go(path) { location.hash = '#/' + (path || ''); }
+  var TAB = { home: 'home', calendar: 'calendar', consult: 'consult', my: 'my' };
+  var TITLES = { home: '', total: '사주팔자 총운', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 청담', person: '생일 넣기', menu: '전체 메뉴' };
+  var last = null;
+  function render() {
+    var r = parse(), fn = pages[r.name] || pages.home;
+    if (r.name !== 'calendar') calState = null;
+    view.innerHTML = '';
+    add(view, fn(r.q));
+    document.querySelector('.back').hidden = r.name === 'home';
+    document.querySelectorAll('nav.tabs a').forEach(function (a) { var on = a.dataset.tab === (TAB[r.name] || (r.name === 'home' ? 'home' : '')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = (TITLES[r.name] ? TITLES[r.name] + ' · ' : '') + 'CHEONGDAM 청담';
+    if (last !== location.hash) { window.scrollTo(0, 0); if (last !== null) view.focus({ preventScroll: true }); }
+    last = location.hash;
+  }
+  window.addEventListener('hashchange', render);
+  render();
+
+  // 오프라인에서도 열리도록 (http(s)에서만)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () { });
+  window.CheongdamApp = { render: render, dayInfo: dayInfo };
+})();
