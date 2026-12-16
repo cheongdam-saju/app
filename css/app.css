@@ -64,6 +64,8 @@ p{margin:0 0 10px}
 .guide .en{font:400 11px var(--en);letter-spacing:.08em;color:var(--champ)}
 .guide h2{font:700 19px var(--serif);margin:4px 0 8px;color:#FFF9EF}
 .guide .msg{font-size:13px;line-height:1.6;color:#F1EBE0;margin:0 0 14px;max-width:92%}
+/* 정해 둔 두 줄을 그대로 지킴: 줄 안에서는 바꾸지 않고, 좁은 휴대폰에서는 글자를 조금 줄인다 (한 줄 폭 약 21.2em). */
+.guide .msg.two-line{white-space:nowrap;max-width:none;font-size:min(13px, calc((min(100vw, 480px) - 86px) / 21.3))}
 .guide .pine{position:absolute;right:-18px;top:-16px;width:118px;opacity:.9;pointer-events:none}
 .guide .who{font-size:12px;color:var(--champ);margin:-4px 0 10px}
 .guide .btn{background:var(--champ);color:var(--green)}

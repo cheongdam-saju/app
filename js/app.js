@@ -198,7 +198,7 @@
       add(card, [h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)]);
       out.push(card, h('p', { class: 'small', text: IDX_NOTE }));
     } else {
-      add(card, [h('p', { class: 'msg', text: '생일을 넣으시면 오늘의 일진과 당신의 일간으로 하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '내 생일 넣기' })]);
+      add(card, [h('p', { class: 'msg two-line', html: '생년월일을 입력하시면 오늘의 일진과 당신의 일간으로<br>하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '내 생일 넣기' })]);
       out.push(card, h('p', { class: 'small', text: '생일은 이 기기에만 저장되며, 가입 없이 쓸 수 있습니다.' }));
     }
     out.push(h('section', { class: 'menu', 'aria-label': '주요 풀이' }, MENU.slice(0, 4).map(function (m) { return menuCard(m); })));

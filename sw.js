@@ -1,5 +1,5 @@
 /* 청담: 오프라인용 서비스 워커. 파일을 고쳐서 내보낼 때는 VERSION 을 올린다. */
-var VERSION = 'cheongdam-v5';
+var VERSION = 'cheongdam-v6';
 var FILES = ['./', 'index.html', 'css/app.css', 'css/fonts.css', 'css/sans.css', 'fonts/sans.woff2', 'fonts/serif-1.woff2', 'fonts/serif-2.woff2', 'fonts/serif-3.woff2', 'fonts/serif-4.woff2', 'fonts/en.woff2', 'js/saju.js', 'js/texts.js', 'js/app.js', 'manifest.webmanifest', 'img/cloud.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
