@@ -98,6 +98,7 @@
     child: '<circle cx="17" cy="9" r="4"/><path d="M9 29c0-6 3.5-10 8-10s8 4 8 10"/><path d="M6 14l3 2M28 14l-3 2"/>',
     g_item: '<rect x="6" y="13" width="22" height="15" rx="2"/><path d="M4 9h26v4H4zM17 9v19"/><path d="M17 9c-2-4-7-5-7-2s4 2 7 2c3 0 7 1 7-2s-5-2-7 2"/>',
     g_place: '<path d="M17 30s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="17" cy="15" r="3.2"/>',
+    g_time: '<circle cx="17" cy="17" r="12"/><path d="M17 10v7l5 3"/>',
     g_health: '<path d="M17 29s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 28 15c0 7.5-11 14-11 14z"/><path d="M8 17h5l2-4 3 7 2-3h6"/>',
     g_action: '<circle cx="17" cy="17" r="12"/><path d="M11.5 17.5l3.8 3.8 7.4-8"/>',
     luck: '<path d="M17 4v6M17 24v6M4 17h6M24 17h6"/><circle cx="17" cy="17" r="6"/><path d="M8 8l3 3M26 8l-3 3M8 26l3-3M26 26l-3-3"/>',
@@ -192,6 +193,15 @@
     var dohwa = dp.b === DOHWA[jb % 4] || dp.b === DOHWA[yb % 4];
     if (dohwa) lv += 4;
     f.love = br === 'clash' ? 'clash' : starDay ? 'partner' : br === 'combine' || br === 'triad' || stemCombine ? 'combine' : dohwa ? 'charm' : hurt && ds === hurt ? 'damage' : 'steady';
+    // 오늘 주의할 점 (2026-12-16): 부딪힘 > 넘침 > 누름 > 재물 나눔 > 인연 별 눌림. 없으면 steady.
+    var sig = [];
+    if (br === 'clash') sig.push('clash');
+    if (many >= 0 && se === many) sig.push('excess');
+    if (ds === 'power' && !strong) sig.push('pressure');
+    if (ds === 'same' && !weak) sig.push('rob');
+    if (hurt && ds === hurt) sig.push('damage');
+    f.caution = sig.length ? sig : ['steady'];
+    f.many = many;
     var j = function (k) { return ((n * 7 + k * 13) % 5) - 2; };
     return { idx: [clamp(w + j(0)), clamp(hl + j(1)), clamp(lv + j(2))], factor: f };
   }
@@ -208,6 +218,15 @@
     }));
   }
   var IDX_NOTE = '수치는 명리학적 해석 지표이며, 검증된 확률이 아닙니다.';
+  // 지표 점수 → 주의 단계 (1 가볍게, 2 살펴서, 3 신중하게)
+  function cautionLevel(v) { return v >= 80 ? 1 : v >= 68 ? 2 : 3; }
+  var LV_WORD = ['', '가볍게', '살펴서', '신중하게'];
+  var BR_KO = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+  // 그날 일지와 부딪히는(충) 시진: 시진 b 는 (2b-1)시부터 2시간
+  function clashHour(dayBranch) {
+    var b = (dayBranch + 6) % 12, s = (b * 2 + 23) % 24, e = (s + 2) % 24, z = function (x) { return (x < 10 ? '0' : '') + x + ':00'; };
+    return { b: b, text: z(s) + ' – ' + z(e) };
+  }
   var FUN_NOTE = '청담의 풀이는 명리학을 바탕으로 한 해석입니다. 삶의 결정은 여러 사정을 함께 살펴 스스로 내려 주세요.';
   function monthStem(y, m) { // 그달 15일 낮 기준 월주 (절기로 바뀌므로 달 초는 앞 달 흐름일 수 있다)
     var r = S.compute({ calendar: 'solar', year: y, month: m, day: 15, hour: 12, minute: 0, place: 'seoul' });
@@ -309,6 +328,19 @@
     }
     var swatch = h('span', { class: 'swatch', style: 'background:' + col.hex, 'aria-hidden': 'true' });
     var who = (p.name || '나') + ' · ' + birthLine(p);
+    function cautionCard() { // 오늘 주의할 점 (안 A, 2026-12-16): 기존 내용은 그대로 두고 더한 카드
+      var C = D.caution, sig = di.factor.caution, main = sig[0], ch = clashHour(di.pillar.b);
+      var chips = sig.slice(0, 2).map(function (x) { return h('span', { text: C.chip[x].replace('{el}', EL[di.factor.many] || '') }); });
+      var rows = [['재물', 'wealth', di.idx[0]], ['건강', 'health', di.idx[1]], ['관계', 'relation', di.idx[2]]].map(function (a, i) {
+        var lv = cautionLevel(a[2]), bar = [1, 2, 3].map(function (x) { return h('i', { class: x <= lv ? 'on' : '' }); });
+        return h('div', { class: 'crow' }, h('div', {}, h('b', { text: a[0] }), h('div', { class: 'lv', role: 'img', 'aria-label': a[0] + ' ' + LV_WORD[lv] }, bar), h('span', { class: 'lvw', text: LV_WORD[lv] })), h('p', { text: pick(C[a[1]][String(lv)], i) }));
+      });
+      return h('section', { class: 'caution' }, h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }),
+        h('div', { class: 'en', text: "TODAY'S CAUTION" }), h('h2', { text: pick(C.title[main], 0) }),
+        h('div', { class: 'why' }, chips), rows,
+        h('div', { class: 'ctime' }, icon('g_time'), h('div', {}, '더 살필 시간 ', h('b', { text: ch.text }), h('br'), h('span', { class: 'small', text: '오늘 일진(' + BR_KO[di.pillar.b] + ')과 부딪히는 ' + BR_KO[ch.b] + '시' }))),
+        h('p', { class: 'prep' }, h('b', { text: '이렇게 대비하세요 ' }), pick(C.prep[main], 1)));
+    }
     return [head('오늘의 운세', S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel]),
       h('p', { class: 'who-line', text: who }),
       h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }),
@@ -321,6 +353,7 @@
         [['wealth', '재물운', pick(D.area.wealth[k], 0)], ['career', '직업운', pick(D.area.career[k], 1)], ['g_health', '건강운', pick(D.health[di.factor.health], 0)], ['intimacy', '애정운', pick(D.love[di.factor.love], 1)]].map(function (a) {
           return h('div', { class: 'area' }, icon(a[0]), h('div', {}, h('h3', { text: a[1] }), h('p', { text: a[2] })));
         })),
+      cautionCard(),
       di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
       h('h2', { class: 'more-title', text: '오늘의 개운법' }),
       h('p', { class: 'small lead-in', text: '내 사주에 부족한 ' + EL[L.fill] + ' 기운을 오늘 생활 속에서 채워 보세요.' }),

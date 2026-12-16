@@ -200,3 +200,24 @@ nav.tabs a.on .fillable{fill:currentColor}
 .guide.premium .cloud{position:absolute;right:-24px;top:-14px;width:150px;height:auto;opacity:.55;pointer-events:none}
 .guide.premium h2{font:900 18px/1.4 var(--serif);max-width:82%}
 .guide.premium .btn{margin-top:4px}
+
+/* 오늘 주의할 점 (안 A, 2026-12-16): 빨간색·경고 아이콘 없이 금색 선과 크림 바탕 */
+.caution{background:var(--cream);border:1px solid #E6D6B8;border-left:4px solid var(--gold);border-radius:18px;padding:18px 18px 16px;margin:14px 0;box-shadow:0 3px 10px rgba(80,60,30,.06);position:relative;overflow:hidden}
+.caution .en{font:500 12px var(--en);letter-spacing:.14em;color:var(--gold)}
+.caution h2{font:700 18px/1.45 var(--serif);color:var(--green);margin:4px 0 8px}
+.caution .why{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.caution .why span{font:600 12px var(--sans);color:#7A5F33;background:#F3E8D3;border-radius:6px;padding:2px 8px}
+.caution .crow{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:11px 0;border-top:1px solid #EFE5D4}
+.caution .crow b{font:700 14px var(--serif);color:var(--ink)}
+.caution .lv{display:flex;gap:3px;margin-top:5px}
+.caution .lv i{width:14px;height:4px;border-radius:2px;background:#E6DCCB}
+.caution .lv i.on{background:var(--gold)}
+.caution .lvw{font:11px var(--sans);color:var(--gray);display:block;margin-top:3px}
+.caution .crow p{font-size:14px;margin:0;line-height:1.55}
+.caution .ctime{display:flex;align-items:center;gap:10px;background:#F4EEE3;border-radius:12px;padding:10px 12px;margin-top:6px;position:relative;z-index:1}
+.caution .ctime svg.ic{width:24px;height:24px;color:var(--green);flex:none}
+.caution .ctime div{font-size:13.5px;line-height:1.45}
+.caution .ctime b{font:600 15px var(--en);color:var(--green)}
+.caution .prep{margin:12px 0 0;font-size:14px;position:relative;z-index:1}
+.caution .prep b{color:var(--green)}
+.caution .wave-c{position:absolute;right:-6px;bottom:-4px;width:92px;opacity:.5;pointer-events:none}
