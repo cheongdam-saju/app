@@ -4,7 +4,8 @@
    - 주소는 #/ 뒤에 붙는다: #/ 홈, #/total 총운, #/today 오늘, #/wealth 재물, #/career 직업, #/match 궁합,
      #/intimacy 속궁합, #/child 자녀 진로, #/luck 개운법, #/calendar 캘린더, #/consult 상담, #/my MY 청담,
      #/person 사람 넣기·고치기, #/menu 전체 메뉴.
-   - 오늘의 운 지표(재물운, 사회운, 관계운 %)는 그날 일진과 내 일간의 관계로 정한 해석 지표다. 확률이 아니다. */
+   - 오늘의 운 지표(재물운, 건강운, 애정운 %)는 그날 일진과 내 사주(일간, 신강·신약, 오행 많고 적음, 일지, 성별)로 정한 해석 지표다. 확률이 아니다.
+     근거와 점수표: website/design/indicator_research.md */
 (function () {
   'use strict';
   var S = window.Saju, T = window.CheongdamTexts;
@@ -97,6 +98,7 @@
     child: '<circle cx="17" cy="9" r="4"/><path d="M9 29c0-6 3.5-10 8-10s8 4 8 10"/><path d="M6 14l3 2M28 14l-3 2"/>',
     g_item: '<rect x="6" y="13" width="22" height="15" rx="2"/><path d="M4 9h26v4H4zM17 9v19"/><path d="M17 9c-2-4-7-5-7-2s4 2 7 2c3 0 7 1 7-2s-5-2-7 2"/>',
     g_place: '<path d="M17 30s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="17" cy="15" r="3.2"/>',
+    g_health: '<path d="M17 29s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 28 15c0 7.5-11 14-11 14z"/><path d="M8 17h5l2-4 3 7 2-3h6"/>',
     g_action: '<circle cx="17" cy="17" r="12"/><path d="M11.5 17.5l3.8 3.8 7.4-8"/>',
     luck: '<path d="M17 4v6M17 24v6M4 17h6M24 17h6"/><circle cx="17" cy="17" r="6"/><path d="M8 8l3 3M26 8l-3 3M8 26l3-3M26 26l-3-3"/>',
   };
@@ -133,18 +135,75 @@
   }
 
   // ---------- 지표와 고르기 ----------
-  // 관계마다 기본값 [재물운, 사회운, 관계운]. 천간 관계가 중심이고 지지 관계가 1/3쯤 더해지며, 날마다 ±4 안에서 조금씩 달라진다.
-  var BASE = { same: [62, 70, 84], output: [70, 80, 76], wealth: [84, 68, 66], power: [64, 86, 68], resource: [66, 74, 80] };
-  function dayInfo(r, y, m, d) {
+  // 오늘의 지표 [재물운, 건강운, 애정운]: 기본 점수에 그날 일진이 내 사주와 맺는 관계를 더하고 빼서 50~95 안에 둔다.
+  // 점수표와 근거(적천수, 연해자평, 삼명통회, 오행대의 등)는 website/design/indicator_research.md.
+  // 같은 사람, 같은 날짜면 늘 같은 값이다. 날마다 -2~+2 의 작은 흔들림만 더한다.
+  var DOHWA = [9, 6, 3, 0]; // 삼합 묶음(지지 % 4)마다의 도화: 申子辰→酉, 巳酉丑→午, 寅午戌→卯, 亥卯未→子
+  function clamp(x) { return Math.max(50, Math.min(95, Math.round(x))); }
+  function scores(r, gender, dp, n) {
+    var e = S.STEM_ELEMENT[r.dayMaster], el = r.elements, se = S.STEM_ELEMENT[dp.s], be = S.BRANCH_ELEMENT[dp.b];
+    var ds = rel(e, se), db = rel(e, be), L = S.luckElements(r);
+    var power = el[e] + el[(e + 4) % 5], strong = power >= 5, weak = power <= 3; // 나와 같은 기운 + 나를 돕는 기운
+    var jb = r.pillars.day.b, br = S.branchRelation(dp.b, jb), yb = r.pillars.year.b;
+    var many = L.many >= 0 ? L.many : -1, f = {};
+    // 재물운
+    var w = 70;
+    if (ds === 'wealth') w += strong ? 15 : weak ? 5 : 12;
+    if (db === 'wealth') w += weak ? 3 : 7;
+    if (ds === 'output') w += 8 + (el[(e + 2) % 5] > 0 ? 3 : 0);
+    if (ds === 'same') w += strong ? -10 : weak ? 6 : -4;
+    if (ds === 'power') w -= 3;
+    if (ds === 'resource') w += weak ? 2 : -3;
+    if (se === L.fill) w += 5;
+    if (se === many) w -= 5;
+    if (br === 'combine' || br === 'triad') w += 4;
+    if (br === 'clash') w -= 6;
+    // 건강운 (의학적 판단이 아니라 기운의 균형으로 본 생활 지표)
+    var hl = 72;
+    if (se === L.fill) hl += 10;
+    if (be === L.fill) hl += 5;
+    if (se === many) hl -= 8;
+    if (be === many) hl -= 4;
+    if (ds === 'resource') hl += 6;
+    if (ds === 'same') hl += weak ? 5 : strong ? -2 : 0;
+    if (ds === 'power') hl += weak ? -8 : strong ? 0 : -4;
+    if (ds === 'output') hl += weak ? -3 : strong ? 3 : 0;
+    if (br === 'clash') hl -= 8;
+    if (br === 'combine' || br === 'triad') hl += 3;
+    if (br === 'same') hl -= 2;
+    f.health = br === 'clash' ? 'clash' : se === many ? 'excess' : se === L.fill || be === L.fill ? 'fill' : ds === 'power' && !strong ? 'pressure' : ds === 'resource' ? 'support' : 'steady';
+    // 애정운: 배우자 별은 남자 재성, 여자 관성. 성별을 모르면 둘 다 반만 본다.
+    var lv = 70, star = gender === 'male' ? ['wealth'] : gender === 'female' ? ['power'] : ['wealth', 'power'];
+    var hurt = gender === 'male' ? 'same' : gender === 'female' ? 'output' : '';
+    var half = star.length > 1 ? 0.5 : 1, starDay = star.indexOf(ds) >= 0;
+    if (starDay) {
+      var big = 12;
+      if (gender === 'female' && el[(e + 3) % 5] >= 4) big = 4; // 관성이 이미 많으면 덜 더한다
+      if (gender === 'male' && weak) big = 7; // 재성을 감당할 힘이 약하면 덜 더한다
+      lv += big * half;
+    }
+    if (star.indexOf(db) >= 0) lv += 5 * half;
+    var stemCombine = S.stemsCombine(r.dayMaster, dp.s);
+    if (stemCombine) lv += 8;
+    if (br === 'combine') lv += 8;
+    if (br === 'triad') lv += 5;
+    if (br === 'clash') lv -= 8;
+    if (hurt && ds === hurt) lv -= 6;
+    var dohwa = dp.b === DOHWA[jb % 4] || dp.b === DOHWA[yb % 4];
+    if (dohwa) lv += 4;
+    f.love = br === 'clash' ? 'clash' : starDay ? 'partner' : br === 'combine' || br === 'triad' || stemCombine ? 'combine' : dohwa ? 'charm' : hurt && ds === hurt ? 'damage' : 'steady';
+    var j = function (k) { return ((n * 7 + k * 13) % 5) - 2; };
+    return { idx: [clamp(w + j(0)), clamp(hl + j(1)), clamp(lv + j(2))], factor: f };
+  }
+  function dayInfo(r, y, m, d, gender) {
     var dp = S.dayPillar(y, m, d), e = S.STEM_ELEMENT[r.dayMaster];
-    var rs = rel(e, S.STEM_ELEMENT[dp.s]), rb = rel(e, S.BRANCH_ELEMENT[dp.b]);
-    var n = S.dayIndex(y, m, d, 997);
-    var idx = [0, 1, 2].map(function (k) { return Math.max(50, Math.min(95, Math.round(BASE[rs][k] + (BASE[rb][k] - 70) / 3 + ((n * 7 + k * 13) % 9) - 4))); });
+    var rs = rel(e, S.STEM_ELEMENT[dp.s]);
+    var sc = scores(r, gender, dp, S.dayIndex(y, m, d, 997));
     var L = S.luckElements(r);
-    return { pillar: dp, rel: rs, idx: idx, text: T.today.rel[rs][S.dayIndex(y, m, d, T.today.rel[rs].length)], mood: T.today.mood[S.STEM_ELEMENT[dp.s]], fill: S.STEM_ELEMENT[dp.s] === L.fill };
+    return { pillar: dp, rel: rs, idx: sc.idx, factor: sc.factor, text: T.today.rel[rs][S.dayIndex(y, m, d, T.today.rel[rs].length)], mood: T.today.mood[S.STEM_ELEMENT[dp.s]], fill: S.STEM_ELEMENT[dp.s] === L.fill };
   }
   function bars(idx, light, labels) {
-    return h('div', { class: 'bars' + (light ? ' light' : '') }, (labels || ['재물운', '사회운', '관계운']).map(function (t, i) {
+    return h('div', { class: 'bars' + (light ? ' light' : '') }, (labels || ['재물운', '건강운', '애정운']).map(function (t, i) {
       return h('div', { class: 'barrow' }, h('span', { text: t }), h('span', { class: 'bar', role: 'img', 'aria-label': t + ' ' + idx[i] + '%' }, h('i', { style: 'width:' + idx[i] + '%' })), h('b', { text: idx[i] + '%' }));
     }));
   }
@@ -197,7 +256,7 @@
     var card = h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
     var r = p && calc(p);
     if (r && r.ok) {
-      var di = dayInfo(r, t.y, t.m, t.d);
+      var di = dayInfo(r, t.y, t.m, t.d, p.gender);
       add(card, [h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)]);
       out.push(card, h('p', { class: 'small', text: IDX_NOTE }));
     } else {
@@ -240,7 +299,7 @@
   pages.today = function () {
     var p = me(); if (!p) return needPerson('오늘의 운세', '오늘의 운 흐름과 활용 가이드', 'self', 'today');
     var r = calc(p); if (!r.ok) return [head('오늘의 운세')];
-    var t = today(), di = dayInfo(r, t.y, t.m, t.d), D = T.daily, k = di.rel, n = S.dayIndex(t.y, t.m, t.d, 9973);
+    var t = today(), di = dayInfo(r, t.y, t.m, t.d, p.gender), D = T.daily, k = di.rel, n = S.dayIndex(t.y, t.m, t.d, 9973);
     function pick(a, off) { return a[(n + off) % a.length]; }
     var tot = pick(D.total[k], 0), L = S.luckElements(r), G = D.gaeun[L.fill], skip = n % 4;
     var col = pick(G.color, 0), item = pick(G.item, 1), place = pick(G.place, Math.floor(n / 2)), act = pick(G.action, Math.floor(n / 3));
@@ -257,10 +316,10 @@
         h('div', { class: 'kw' }, tot.keywords.map(function (x) { return h('span', { text: '#' + x }); })),
         h('p', { class: 'msg wide', text: tot.body }),
         h('p', { class: 'use' }, h('b', { text: '활용 방향 ' }), tot.use)),
-      h('section', { class: 'paper' }, h('h3', { class: 'sec', text: '오늘의 운세 지표' }), bars(di.idx, true, ['재물운', '직업운', '관계운']), h('p', { class: 'small', text: IDX_NOTE })),
+      h('section', { class: 'paper' }, h('h3', { class: 'sec', text: '오늘의 운세 지표' }), bars(di.idx, true), h('p', { class: 'small', text: IDX_NOTE })),
       h('section', { class: 'paper areas' },
-        [['wealth', '재물운'], ['career', '직업운'], ['relation', '관계운']].map(function (a, i) {
-          return h('div', { class: 'area' }, icon(a[0] === 'relation' ? 'match' : a[0]), h('div', {}, h('h3', { text: a[1] }), h('p', { text: pick(D.area[a[0]][k], i) })));
+        [['wealth', '재물운', pick(D.area.wealth[k], 0)], ['career', '직업운', pick(D.area.career[k], 1)], ['g_health', '건강운', pick(D.health[di.factor.health], 0)], ['intimacy', '애정운', pick(D.love[di.factor.love], 1)]].map(function (a) {
+          return h('div', { class: 'area' }, icon(a[0]), h('div', {}, h('h3', { text: a[1] }), h('p', { text: a[2] })));
         })),
       di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
       h('h2', { class: 'more-title', text: '오늘의 개운법' }),
@@ -382,7 +441,7 @@
     function show(d) {
       calState.sel = d; detail.innerHTML = '';
       grid.querySelectorAll('button').forEach(function (b) { b.classList.toggle('sel', +b.dataset.d === d); });
-      var di = dayInfo(r, y, m, d), w = new Date(y, m - 1, d).getDay();
+      var di = dayInfo(r, y, m, d, p.gender), w = new Date(y, m - 1, d).getDay();
       add(detail, h('div', { class: 'paper' }, h('div', { class: 'date', text: y + '.' + pad(m) + '.' + pad(d) + ' · ' + WEN[w] }),
         h('h3', { text: S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel] }), h('p', { text: T.calendar.line[di.rel] }), h('p', { text: di.text.headline }), bars(di.idx, true),
         di.fill ? h('p', { class: 'small', text: '채움 날 · ' + T.luck.fillDay }) : null));
@@ -390,7 +449,7 @@
     var grid = h('div', { class: 'calgrid' }, WKO.map(function (w) { return h('div', { class: 'wd', text: w }); }));
     for (var i = 0; i < first; i++) grid.appendChild(h('div'));
     for (var d = 1; d <= n; d++) {
-      var di = dayInfo(r, y, m, d), isToday = y === t.y && m === t.m && d === t.d;
+      var di = dayInfo(r, y, m, d, p.gender), isToday = y === t.y && m === t.m && d === t.d;
       grid.appendChild(h('button', { type: 'button', 'data-d': d, class: (isToday ? 'today ' : '') + ((first + d - 1) % 7 === 0 ? 'sun' : ''), 'aria-label': m + '월 ' + d + '일 ' + T.calendar.label[di.rel] + (di.fill ? ' (채움 날)' : ''), onclick: (function (dd) { return function () { show(dd); }; })(d) },
         h('span', { class: 'n', text: d }), h('span', { class: 'lb', text: T.calendar.label[di.rel] }), di.fill ? h('i', { class: 'filldot', 'aria-hidden': 'true' }) : null));
     }
