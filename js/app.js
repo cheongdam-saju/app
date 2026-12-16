@@ -158,7 +158,7 @@
   }
   function needPerson(title, lead, role, back) {
     return [head(title, lead), h('div', { class: 'paper' }, h('p', { text: role === 'self' ? '먼저 생일을 넣어 주세요. 생일은 이 기기에만 저장되고 어디로도 보내지 않습니다.' : (role === 'child' ? '자녀의 생일을 넣어 주세요.' : '상대의 생일을 넣어 주세요.') + ' 생일은 이 기기에만 저장됩니다.' }),
-      h('a', { class: 'btn wide', href: '#/person?role=' + role + '&back=' + back, text: '생년월일 입력하기' }))];
+      h('a', { class: 'btn wide', href: '#/person?role=' + role + '&back=' + back, text: '생년월일 입력' }))];
   }
   function picker(role, selId, back) {
     var list = load().filter(function (p) { return role === 'child' ? p.role === 'child' : p.role !== 'self'; });
@@ -198,7 +198,7 @@
       add(card, [h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)]);
       out.push(card, h('p', { class: 'small', text: IDX_NOTE }));
     } else {
-      add(card, [h('p', { class: 'msg two-line', html: '생년월일을 입력하시면 오늘의 일진과 당신의 일간으로<br>하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '생년월일 입력하기' })]);
+      add(card, [h('p', { class: 'msg two-line', html: '생년월일을 입력하시면 오늘의 일진과 당신의 일간으로<br>하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '생년월일 입력' })]);
       out.push(card, h('p', { class: 'small', text: '생일은 이 기기에만 저장되며, 가입 없이 쓸 수 있습니다.' }));
     }
     out.push(h('section', { class: 'menu', 'aria-label': '주요 풀이' }, MENU.slice(0, 4).map(function (m) { return menuCard(m); })));
@@ -379,7 +379,7 @@
           h('div', { class: 'acts' }, h('a', { href: '#/person?id=' + p.id + '&back=my', text: '고치기' }),
             h('button', { type: 'button', text: '지우기', onclick: function () { if (confirm(nameOf(p) + '의 생일을 이 기기에서 지울까요?')) { save(load().filter(function (x) { return x.id !== p.id; })); render(); } } })));
       }) : h('p', { class: 'muted', text: '아직 저장한 사람이 없습니다.' })),
-      h('div', { class: 'row-btns' }, me() ? null : h('a', { class: 'btn small-btn', href: '#/person?role=self&back=my', text: '생년월일 입력하기' }),
+      h('div', { class: 'row-btns' }, me() ? null : h('a', { class: 'btn small-btn', href: '#/person?role=self&back=my', text: '생년월일 입력' }),
         h('a', { class: 'btn ghost small-btn', href: '#/person?role=partner&back=my', text: '+ 연인·배우자' }), h('a', { class: 'btn ghost small-btn', href: '#/person?role=child&back=my', text: '+ 자녀' }), h('a', { class: 'btn ghost small-btn', href: '#/person?role=other&back=my', text: '+ 가족·지인' })),
       h('h2', { class: 'sec', text: '개인 정보' }),
       h('div', { class: 'paper' }, h('p', { text: '생일은 이 기기의 브라우저에만 저장됩니다. 청담은 생일을 서버로 보내거나 모으지 않으며, 가입도 필요 없습니다.' }), h('p', { class: 'muted', text: '브라우저의 사이트 데이터를 지우면 저장한 생일도 함께 지워집니다.' })),
