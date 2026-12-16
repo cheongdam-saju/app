@@ -190,7 +190,7 @@
   pages.home = function () {
     var t = today(), p = me(), out = [];
     out.push(h('section', { class: 'page-head' }, pat('cloud', 'cloud'), h('div', { class: 'date', text: dateLine(t) }),
-      h('h1', { class: 'title', html: '오늘, 운을 어떻게<br>쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' })));
+      h('h1', { class: 'title', text: '오늘, 운을 어떻게 쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' })));
     var card = h('section', { class: 'guide' }, pat('pine', 'pine'), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
     var r = p && calc(p);
     if (r && r.ok) {
