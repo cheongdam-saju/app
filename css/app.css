@@ -5,26 +5,31 @@
   --ivory:#F7F0E6; --green:#103D2C; --cream:#FBF6EE; --gold:#B89A60; --champ:#EBD3A6;
   --ink:#22221E; --gray:#756D60; --line:#D8CEBD;
   --en:"EB Garamond", Georgia, "Times New Roman", serif;
-  --serif:"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  --logo-en:"Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --serif:"KoPubWorld Batang", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
   --sans:"Cheongdam Sans", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   /* 글자 기준 (design/typography.md). 화면에서는 숫자 대신 이 이름만 쓴다. --fs-scale 은 "글자 크게"용 */
   --fs-scale:1;
-  --fs-display:calc(22px * var(--fs-scale)); /* 큰 제목: 명조 900 */
+  --fs-display:calc(28px * var(--fs-scale)); /* 메인 제목: 바탕 Bold 28px (2026-12-17 규격) */
+  --fs-chapter:calc(26px * var(--fs-scale)); /* 챕터 제목: 바탕 Bold 26px */
+  --fs-subhead:calc(21px * var(--fs-scale)); /* 분석 소제목: 바탕 Medium 21px */
+  --fs-insight:calc(18px * var(--fs-scale)); /* 핵심 통찰: 바탕 Medium 18px */
   --fs-h1:calc(19px * var(--fs-scale));      /* 제목 1: 섹션·카드 큰 제목, 명조 700/900 */
   --fs-h2:calc(16px * var(--fs-scale));      /* 제목 2: 카드 제목·메뉴 이름, 명조 700 */
-  --fs-body:calc(15px * var(--fs-scale));    /* 본문: 풀이 글, 고딕 400 */
+  --fs-body:calc(16px * var(--fs-scale));    /* 본문: Pretendard Regular 16px (2026-12-17 규격) */
   --fs-sub:calc(13px * var(--fs-scale));     /* 보조: 설명·안내, 고딕 400 */
   --fs-label:calc(12px * var(--fs-scale));   /* 라벨: 칩·탭·작은 표시, 고딕 600 (가장 작은 글씨) */
   --fs-en:calc(12px * var(--fs-scale));      /* 영문 소제목: Garamond 500, 자간 넓게 */
   --fs-logo:17px;                            /* 예외: 로고 (크게 보기에도 그대로) */
   --fs-hanja:calc(26px * var(--fs-scale));   /* 예외: 사주 기둥 한자 */
   --fs-input:16px;                           /* 예외: 입력칸 (아이폰 확대 방지로 16px 고정) */
-  --lh-title:1.4; --lh-body:1.65; --lh-tight:1.45;
+  --lh-title:1.4; --lh-body:1.75; --lh-tight:1.45;
+  --ls-body:-0.02em; --gap-p:16px; --pad-x:20px; --gap-sec:32px; /* 본문 자간, 문단 간격, 화면 좌우 여백, 섹션 간격 (2026-12-17 규격) */
   --el0:#4E7458; --el1:#A9583F; --el2:#A8874F; --el3:#7F7D75; --el4:#3E5A6E;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#E9E3D8;font-family:var(--sans);font-size:var(--fs-body);color:var(--ink);line-height:var(--lh-body);word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:#E9E3D8;font-family:var(--sans);font-size:var(--fs-body);color:var(--ink);line-height:var(--lh-body);letter-spacing:var(--ls-body);word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 .app{position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--ivory);padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:hidden}
@@ -34,14 +39,14 @@ button,input,select{font:inherit;color:inherit}
 
 /* 헤더 */
 header.top{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 22px 8px}
-.logo{font:500 var(--fs-logo) var(--en);letter-spacing:.05em;color:var(--green);text-decoration:none}
+.logo{font:500 var(--fs-logo) var(--logo-en);letter-spacing:.05em;color:var(--green);text-decoration:none}
 .back{display:flex;color:var(--green);margin-left:-6px}
 .back[hidden]{display:none}
 .back svg{width:24px;height:24px}
 .icons{margin-left:auto;display:flex;gap:16px;color:var(--green)}
 .icons a{display:flex}
 .icons svg{width:22px;height:22px}
-main{padding:0 22px 24px;outline:none}
+main{padding:0 var(--pad-x) 24px;outline:none}
 
 /* 공통 */
 .date{font:400 var(--fs-sub) var(--en);letter-spacing:.02em;color:var(--gray)}
@@ -258,10 +263,10 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-toc{display:grid;gap:4px;margin:14px 0;padding:14px 16px;background:var(--cream);border:1px solid #EDE3D2;border-radius:14px}
 .rp-toc a{color:var(--green);font-size:var(--fs-sub);text-decoration:none}
 .rp-toc span{color:var(--gray);font-size:var(--fs-sub);opacity:.7}
-.rp-ch{margin:34px 0 10px}
+.rp-ch{margin:var(--gap-sec) 0 10px}
 .rp-ch>.en{font:500 var(--fs-en) var(--en);letter-spacing:.12em;color:var(--gold)}
-.rp-ch>h2{font:700 var(--fs-h1)/var(--lh-title) var(--serif);color:var(--green);margin:2px 0 12px}
-.rp-ch p{font-size:var(--fs-body);line-height:var(--lh-body);margin:8px 0}
+.rp-ch>h2{font:700 var(--fs-chapter)/var(--lh-title) var(--serif);color:var(--green);margin:2px 0 12px}
+.rp-ch p{font-size:var(--fs-body);line-height:var(--lh-body);margin:0 0 var(--gap-p)}
 .rp-h{color:var(--green);margin-top:22px}
 .rp-lead{color:var(--green)}
 .rp-basis{font-size:var(--fs-label)!important;color:var(--gray);line-height:var(--lh-tight)!important;border-left:2px solid var(--line);padding-left:8px}
@@ -310,13 +315,13 @@ nav.tabs a.on .fillable{fill:currentColor}
 }
 
 /* 리포트 v2 (2026-12-17): 항목마다 제목 → 핵심 통찰 → 해석 → 적용 카드 → 활용 전략 → 근거 펼쳐보기. 모바일에서 좌우 2열을 쓰지 않는다. */
-.rp-sec{margin:22px 0;padding:18px 18px 12px;background:#FFFDF8;border:1px solid #EDE3D2;border-radius:16px}
+.rp-sec{margin:var(--gap-sec) 0;padding:16px 14px 8px;background:#FFFDF8;border:1px solid #EDE3D2;border-radius:16px}
 .rp-sec.now{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
 .rp-label{font-size:var(--fs-label);color:#7C6638;letter-spacing:.02em}
-.rp-title{font:700 var(--fs-h1)/var(--lh-title) var(--serif);color:var(--green);margin:4px 0 10px}
-.rp-core{font-weight:600;color:var(--ink,#1F2A24);border-left:3px solid var(--gold);padding-left:10px}
+.rp-title{font:500 var(--fs-subhead)/var(--lh-title) var(--serif);color:var(--green);margin:4px 0 10px}
+.rp-ch .rp-core{font:500 var(--fs-insight)/1.6 var(--serif);letter-spacing:-.01em;color:var(--ink,#1F2A24);border-left:3px solid var(--gold);padding-left:10px}
 .rp-intro{color:var(--gray)}
-.rp-ch strong{color:var(--green);font-weight:700}
+.rp-ch strong{color:var(--green);font-weight:600}
 .rp-note{font-size:var(--fs-sub)!important}
 .rp-apply{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
 @media (min-width:560px){.rp-apply{grid-template-columns:1fr 1fr}}
@@ -333,3 +338,7 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-why p{font-size:var(--fs-label)!important;line-height:var(--lh-tight)!important;margin:4px 0!important;border-left:2px solid var(--line);padding-left:8px}
 .rp-year .rp-title{margin-top:8px}
 @media print{.rp-sec,.rp-year,.rp-apply>div,.rp-card{break-inside:avoid}.rp-why summary{list-style:none}}
+
+/* 성함 (2026-12-17): 표지의 "○○ 님의 리포트"와 장 도입 문장 */
+.rp-for{font:500 var(--fs-sub) var(--sans);color:var(--gold);margin:6px 0 0}
+.rp-ch .rp-lead{font:500 var(--fs-insight)/1.6 var(--serif);color:var(--ink);margin:0 0 var(--gap-p)}

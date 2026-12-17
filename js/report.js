@@ -30,14 +30,38 @@
   function plain(s) { return String(s).replace(/\*\*/g, ''); }
 
   // 분석 항목 하나: 글 조각(F)과 근거 줄(basis)을 묶는다.
+  // 고객 성함 (협업자 요청 2026-12-17): 항목 이름의 "당신"을 "○○ 님"으로, 장마다 도입 한 문장. 이름이 없으면 그대로 둔다.
+  var WHO = '';
+  function cleanName(x) { var n = String(x || '').replace(/\s+/g, ' ').trim().replace(/\s*님$/, ''); return n.length > 12 ? n.slice(0, 12) : n; }
+  function named(label) {
+    if (!WHO) return label;
+    if (label === '조직 안의 당신, 혼자 서는 당신') return '조직 안에서, 그리고 혼자 설 때의 ' + WHO + ' 님';
+    return label.replace(/당신/g, WHO + ' 님');
+  }
+  var LEAD = {
+    ch01: '{N} 님의 사주를 한 장의 설계도로 펼쳐, 삶 전체를 이끄는 큰 틀부터 살펴봅니다.',
+    ch02: '겉으로 드러나는 모습과, 그 안에서 {N} 님을 움직이는 힘을 함께 읽어 봅니다.',
+    ch03: '{N} 님이 가진 경쟁력과, 그 강점이 한계로 바뀌는 순간을 짚어 봅니다.',
+    ch04: '일과 성취의 자리에서 {N} 님에게 맞는 무대와 일하는 방식을 살펴봅니다.',
+    ch05: '{N} 님이 재물을 모으고 지키는 고유한 방식을 살펴봅니다.',
+    ch06: '사랑과 결혼에서 {N} 님이 보여 주는 모습과, 삶을 넓혀 줄 인연을 살펴봅니다.',
+    ch07: '{N} 님 곁의 사람들, 힘이 되어 줄 귀인과 거리를 두어야 할 관계를 살펴봅니다.',
+    ch08: '{N} 님이 지치지 않고 오래 가기 위한 생활의 리듬을 살펴봅니다.',
+    ch09: '{N} 님의 평생 흐름을 10년 단위로 따라가 봅니다.',
+    ch10: '앞으로 10년, {N} 님에게 해마다 찾아올 기회와 과제를 차례로 살펴봅니다.',
+    ch11: '{N} 님의 사주에 맞춘 생활 속 개운법을 정리했습니다.',
+    final: '지금까지의 분석을 모아 {N} 님께 드리는 마지막 제언입니다.'
+  };
+
   function sec(label, F, basis, more) {
-    var b = { t: 'sec', label: label, title: F.title, core: F.core, deep: (F.deep || []).slice(), apply: [], strategy: (F.strategy || []).slice(), basis: (basis || []).filter(Boolean) };
+    var b = { t: 'sec', label: named(label), title: F.title, core: F.core, deep: (F.deep || []).slice(), apply: [], strategy: (F.strategy || []).slice(), basis: (basis || []).filter(Boolean) };
     if (F.apply) Object.keys(F.apply).forEach(function (k) { b.apply.push([APPLY[k] || k, F.apply[k]]); });
     if (more) for (var k in more) if (more[k] !== undefined && more[k] !== null) b[k] = more[k];
     return b;
   }
 
-  function build(r, gender, now) {
+  function build(r, gender, now, name) {
+    WHO = cleanName(name);
     var A = RT.ch01, dm = r.dayMaster, dmEl = S.STEM_ELEMENT[dm], P = r.pillars, N = LK.natal(r), ys = LK.yongsin(r), st = ys.strength.state;
     var g = gender === 'male' ? 'm' : gender === 'female' ? 'f' : '';
     var nowMs = (now || new Date()).getTime(), thisYear = S.yearAt(new Date(nowMs)).sajuYear;
@@ -127,7 +151,7 @@
     c3.push(sec('당신만의 대체 불가능한 경쟁력', ED, ['가장 힘이 큰 기질: ' + powLine(top) + '.'], { items: ED.items }));
     c3.push(sec('강점이 한계로 전환되는 순간', FL, ['같은 기질(' + GSHORT[top] + ')이 사주의 힘(' + STK[st] + ')에 따라 지나치게 쓰일 때를 보았습니다.']));
     c3.push(sec('되풀이되는 시행착오의 뿌리', LK3, [none.length ? '사주에 힘이 거의 없는 기질: ' + none.map(function (k) { return GSHORT[k] + '(' + GPLAIN[k] + ')'; }).join(', ') + '.' : '다섯 기질이 모두 조금씩 있습니다.']));
-    c3.push({ t: 'steps', label: '성취로 이어지는 당신의 공식', title: F3.title, items: F3.steps, basis: [GY.clear ? '격국 ' + frame + '의 성취 방식입니다.' : frameNote] });
+    c3.push({ t: 'steps', label: named('성취로 이어지는 당신의 공식'), title: F3.title, items: F3.steps, basis: [GY.clear ? '격국 ' + frame + '의 성취 방식입니다.' : frameNote] });
     chapters.push({ id: 'ch03', no: '03', title: '강점과 취약점', summary: [short('경쟁력', ED), short('강점의 그늘', FL), short('시행착오의 뿌리', LK3)], blocks: c3, actions: X3.manual[st], showActions: true });
 
     // ── CHAPTER 04 직업운과 사회적 성취
@@ -300,9 +324,10 @@
     cf.push({ t: 'p', text: XF.closing[st] });
     chapters.push({ id: 'final', no: 'final', title: '최종 종합 제언', summary: [short('핵심', CO), curD ? '지금은 ' + gz(curD.c) + ' 대운을 지나고 있습니다.' : '대운은 성별을 넣으면 함께 봅니다.', '오늘부터 할 일 다섯 가지를 마지막에 모았습니다.'], blocks: cf, actions: [] });
 
+    chapters.forEach(function (ch) { if (WHO) { ch.lead = LEAD[ch.id].replace('{N}', WHO); ch.actionsTitle = WHO + ' 님을 위한 실천 전략'; } });
     var total = 0;
-    chapters.forEach(function (ch) { ch.chars = plain(JSON.stringify(ch.blocks.concat(ch.summary, ch.showActions ? ch.actions : []))).replace(/"[a-zA-Z]+":/g, '').replace(/[^가-힣一-鿿\s.,0-9]/g, '').length; total += ch.chars; });
-    return { chapters: chapters, chars: total, oneLine: plain(oneLine), keywords: kw, thisYear: thisYear, missing: [],
+    chapters.forEach(function (ch) { ch.chars = plain(JSON.stringify(ch.blocks.concat(ch.summary, ch.showActions ? ch.actions : [], ch.lead || []))).replace(/"[a-zA-Z]+":/g, '').replace(/[^가-힣一-鿿\s.,0-9]/g, '').length; total += ch.chars; });
+    return { chapters: chapters, chars: total, name: WHO, oneLine: plain(oneLine), keywords: kw, thisYear: thisYear, missing: [],
       judge: { top: top, second: second, frame: frame, frameClear: GY.clear, st: st, yong: ys.yong, why: ys.why, power: gp, count: gc } };
   }
   return { build: build };

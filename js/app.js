@@ -670,21 +670,21 @@
     var p = me(); if (!p) return needPerson('사주팔자 총운 리포트', '11개 챕터로 읽는 나의 사주', 'self', 'report');
     var r = calc(p); if (!r.ok) return [head('사주팔자 총운 리포트'), h('p', { text: '생년월일을 다시 확인해 주세요.' })];
     if (!window.CheongdamReport) { loadReport(function (err) { if (parse().name === 'report') { if (err) view.replaceChildren(h('p', { class: 'muted', text: '리포트를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' })); else render(); } }); return [head('사주팔자 총운 리포트'), h('p', { class: 'muted', text: '리포트를 준비하고 있습니다.' })]; }
-    var R = window.CheongdamReport.build(r, p.gender, new Date()), have = {};
+    var R = window.CheongdamReport.build(r, p.gender, new Date(), p.name), have = {};
     R.chapters.forEach(function (c) { have[c.no] = c; });
     var out = [head('사주팔자 총운 리포트', nameOf(p) + ' · ' + birthLine(p)),
-      h('section', { class: 'rp-cover' }, h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
-      h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학으로 분석한 사주의 구조에 맞춰 미리 쓴 풀이를 고른 것이며, AI가 그때그때 쓴 글이 아닙니다. 항목마다 "명리학적 해석 근거"를 누르면 판단의 근거를 볼 수 있습니다.' }),
+      h('section', { class: 'rp-cover' }, h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), R.name ? h('p', { class: 'rp-for', text: R.name + ' 님의 사주팔자 총운 리포트' }) : null, h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
+      h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학의 규칙으로 사주의 구조를 계산하고, 그 구조에 맞춰 미리 써 둔 풀이를 골라 자동으로 만든 리포트입니다. 상담사가 직접 쓴 글이 아닙니다. 항목마다 "명리학적 해석 근거"를 누르면 판단의 근거를 볼 수 있습니다.' }),
       h('nav', { class: 'rp-toc', 'aria-label': '목차' }, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'].map(function (no) {
         return have[no] ? h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-ch' + no); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: no + ' ' + RP_TITLES[no] }) : h('span', { text: no + ' ' + RP_TITLES[no] + ' · 준비 중' });
       }).concat(have.final ? [h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-chfinal'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: '최종 종합 제언' })] : [])),
       h('div', { class: 'row-btns' }, h('button', { class: 'btn ghost small-btn', type: 'button', onclick: function () { document.querySelectorAll('details.rp-why').forEach(function (d) { d.open = true; }); window.print(); }, text: 'PDF로 저장 (인쇄)' }))];
     R.chapters.forEach(function (c) {
       out.push(h('section', { class: 'rp-ch', id: 'rp-ch' + c.no },
-        h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }),
+        h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }), c.lead ? h('p', { class: 'rp-lead', text: c.lead }) : null,
         h('div', { class: 'rp-sum' }, h('b', { text: '핵심 요약' }), h('ul', {}, c.summary.map(function (s) { return h('li', { text: s }); }))),
         c.blocks.map(rpBlock),
-        c.showActions && c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));
+        c.showActions && c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: c.actionsTitle || '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));
     });
     out.push(h('p', { class: 'note', text: '본 리포트는 전통 사주명리학에 바탕을 둔 해석으로, 과학적으로 검증된 미래 예측이나 의료·법률·금융 분야의 전문적 판단을 대신하지 않습니다.' }));
     return out;
