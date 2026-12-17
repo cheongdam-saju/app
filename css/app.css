@@ -248,3 +248,63 @@ nav.tabs a.on .fillable{fill:currentColor}
 .drow .gz{font:700 var(--fs-h2) var(--serif);color:var(--green)}
 .drow p{margin:0;font-size:var(--fs-sub);line-height:var(--lh-tight)}
 .drow.now{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+
+/* 사주팔자 총운 리포트 (2026-12-16, 로컬 미리보기) */
+.rp-cover{background:var(--green);color:#FFF9EF;border-radius:18px;padding:22px 20px;margin:14px 0}
+.rp-cover .en{font:500 var(--fs-en) var(--en);letter-spacing:.12em;color:var(--champ)}
+.rp-cover h2{font:700 var(--fs-h1)/var(--lh-title) var(--serif);margin:8px 0 12px}
+.rp-cover .kw span{background:transparent;color:var(--champ);border-color:var(--champ)}
+.rp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.rp-toc{display:grid;gap:4px;margin:14px 0;padding:14px 16px;background:var(--cream);border:1px solid #EDE3D2;border-radius:14px}
+.rp-toc a{color:var(--green);font-size:var(--fs-sub);text-decoration:none}
+.rp-toc span{color:var(--gray);font-size:var(--fs-sub);opacity:.7}
+.rp-ch{margin:34px 0 10px}
+.rp-ch>.en{font:500 var(--fs-en) var(--en);letter-spacing:.12em;color:var(--gold)}
+.rp-ch>h2{font:700 var(--fs-h1)/var(--lh-title) var(--serif);color:var(--green);margin:2px 0 12px}
+.rp-ch p{font-size:var(--fs-body);line-height:var(--lh-body);margin:8px 0}
+.rp-h{color:var(--green);margin-top:22px}
+.rp-lead{color:var(--green)}
+.rp-basis{font-size:var(--fs-label)!important;color:var(--gray);line-height:var(--lh-tight)!important;border-left:2px solid var(--line);padding-left:8px}
+.rp-sum,.rp-act{background:var(--cream);border:1px solid #EDE3D2;border-radius:14px;padding:12px 16px}
+.rp-act{border-color:var(--gold);margin-top:16px}
+.rp-sum b,.rp-act b{font-size:var(--fs-sub);color:var(--green)}
+.rp-sum ul,.rp-act ul{margin:6px 0 0;padding-left:18px;font-size:var(--fs-sub);line-height:var(--lh-tight)}
+.rp-list{display:grid;grid-template-columns:72px 1fr;gap:6px 10px;margin:8px 0;font-size:var(--fs-sub);line-height:var(--lh-tight)}
+.rp-list dt{color:var(--green);font-weight:600}
+.rp-list dd{margin:0}
+.rp-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.rp-pillars div{background:var(--cream);border:1px solid #EDE3D2;border-radius:12px;padding:8px 4px;text-align:center;display:grid;gap:2px}
+.rp-pillars .pos{font-size:var(--fs-label);color:var(--gray)}
+.rp-pillars small{font-size:var(--fs-label);color:#7C6638}
+.rp-pillars b{font:700 var(--fs-hanja) var(--serif);color:var(--green);line-height:1.1}
+.rp-pillars .hid{font-size:var(--fs-label);color:var(--gray)}
+.rp-bars{margin:10px 0;display:grid;gap:5px}
+.rp-bars .lab{font-size:var(--fs-label);color:var(--gray)}
+.rp-bars .row{display:grid;grid-template-columns:40px 1fr 20px;gap:8px;align-items:center;font-size:var(--fs-sub)}
+.rp-bars i{display:block;height:8px;background:#EDE3D2;border-radius:4px;overflow:hidden}
+.rp-bars em{display:block;height:100%;background:var(--gold)}
+.rp-cycles{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;margin:12px 0;padding:10px 6px 8px;background:var(--cream);border-radius:14px}
+.rp-cycles div{display:grid;justify-items:center;gap:2px;text-align:center}
+.rp-cycles i{display:block;width:14px;background:var(--gold);border-radius:4px 4px 0 0;opacity:.75}
+.rp-cycles .now i{background:var(--green);opacity:1}
+.rp-cycles b{font:700 var(--fs-sub) var(--serif);color:var(--green)}
+.rp-cycles span,.rp-cycles small{font-size:var(--fs-label);color:var(--gray);line-height:1.2}
+.rp-swatch{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;font-size:var(--fs-sub)}
+.rp-swatch span{display:flex;align-items:center;gap:6px}
+.rp-swatch i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line)}
+.rp-year{background:var(--cream);border:1px solid #EDE3D2;border-radius:14px;padding:12px 14px;margin:12px 0}
+.rp-year .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.rp-year .top b{font:700 var(--fs-h2) var(--serif);color:var(--green)}
+.rp-year .top span{font-size:var(--fs-label);color:var(--gray)}
+.rp-year .top .tag{margin-left:auto;color:var(--green)}
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  header.top,nav.tabs,.row-btns,.rp-toc a::after,.app::before{display:none!important}
+  html,body{background:#fff}
+  .app{max-width:none;min-height:0;padding-bottom:0;background:#fff}
+  .rp-ch h2,.rp-ch h3{break-after:avoid}
+  .rp-ch p,.rp-list > div{orphans:3;widows:3}
+  .rp-ch{break-before:page}
+  .rp-year,.rp-sum,.rp-act,.rp-pillars,.rp-cycles{break-inside:avoid}
+  .rp-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

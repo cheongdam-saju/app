@@ -348,7 +348,7 @@
         })));
       }
     }
-    out.push(h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/luck', text: '부족한 ' + EL[L.fill] + ' 기운 채우기 →' })));
+    out.push(h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/luck', text: '부족한 ' + EL[L.fill] + ' 기운 채우기 →' }), h('a', { class: 'btn ghost small-btn', href: '#/report', text: '총운 리포트 보기 →' })));
     out.push(h('p', { class: 'note', text: FUN_NOTE }));
     return out;
   };
@@ -612,6 +612,66 @@
     return [head(editing ? '생년월일 수정' : '생년월일 입력', '양력이나 음력으로 입력해 주세요. 시간을 모르면 비워 두셔도 됩니다.'), h('div', { class: 'paper' }, form)];
   };
 
+  // 사주팔자 총운 리포트 (2026-12-16, 1단계 R1, 로컬에서만). 글과 엔진은 이 화면에 들어올 때만 받는다.
+  var RLOAD = null;
+  function loadReport(done) {
+    if (window.CheongdamReport && window.CheongdamReportTexts) return done();
+    if (RLOAD) return RLOAD.push(done);
+    RLOAD = [done];
+    var files = ['js/report-texts.js', 'js/report.js'], i = 0;
+    (function next() {
+      if (i >= files.length) { window.CheongdamReport = window.CheongdamReport || null; var q = RLOAD; RLOAD = null; return q.forEach(function (f) { f(); }); }
+      var s = document.createElement('script'); s.src = files[i++]; s.onload = next; s.onerror = function () { var q = RLOAD; RLOAD = null; q.forEach(function (f) { f(true); }); }; document.head.appendChild(s);
+    })();
+  }
+  var RP_TITLES = { '01': '나의 사주 설계도', '02': '타고난 기질과 본질', '03': '강점과 취약점', '04': '직업운과 사회적 성취', '05': '재물운과 자산 형성', '06': '연애운과 결혼운', '07': '인간관계와 귀인운', '08': '생활과 심리적 균형', '09': '평생 대운 분석', '10': '향후 10년 세운 분석', '11': '맞춤형 개운법' };
+  function rpBlock(b) {
+    if (b.t === 'h3') return h('h3', { class: 'rp-h', id: b.id ? 'rp-' + b.id : null, text: b.text });
+    if (b.t === 'p') return h('p', {}, b.lead ? h('b', { class: 'rp-lead', text: b.lead + ' ' }) : null, b.text);
+    if (b.t === 'basis') return h('p', { class: 'rp-basis', text: b.text });
+    if (b.t === 'chips') return h('div', { class: 'kw rp-chips' }, b.items.map(function (k) { return h('span', { text: k }); }));
+    if (b.t === 'list') return h('dl', { class: 'rp-list' }, b.items.map(function (x) { return [h('dt', { text: x[0] }), h('dd', { text: x[1] })]; }));
+    if (b.t === 'pillars') return h('div', { class: 'rp-pillars' }, b.cols.map(function (c) {
+      return h('div', {}, h('span', { class: 'pos', text: c.pos }), h('small', { text: c.stemGod }), h('b', { class: 'el' + c.stemEl, text: c.stem }), h('b', { class: 'el' + c.branchEl, text: c.branch }), h('small', { text: c.branchGod }), h('span', { class: 'hid', text: c.hidden }));
+    }));
+    if (b.t === 'bars') { var mx = Math.max.apply(null, b.items.map(function (x) { return x.value; }).concat([1]));
+      return h('div', { class: 'rp-bars' }, h('div', { class: 'lab', text: b.label }), b.items.map(function (x) { return h('div', { class: 'row' }, h('span', { text: x.name }), h('i', {}, h('em', { style: 'width:' + Math.round(x.value / mx * 100) + '%' })), h('b', { text: String(x.value) })); })); }
+    if (b.t === 'cycles') return h('div', { class: 'rp-cycles' }, b.items.map(function (x) {
+      return h('div', { class: x.now ? 'now' : '' }, h('i', { style: 'height:' + (28 + x.level * 12) + 'px' }), h('b', { text: x.gz }), h('span', { text: x.age + '세' }), h('small', { text: x.stage }));
+    }));
+    if (b.t === 'swatch') return h('div', { class: 'rp-swatch' }, b.names.map(function (n, i) { return h('span', {}, h('i', { style: 'background:' + b.hex[i] }), n); }));
+    if (b.t === 'year') return h('div', { class: 'rp-year' },
+      h('div', { class: 'top' }, h('b', { text: b.year + ' ' + b.gz }), h('span', { text: '만 ' + b.age + '세' + (b.daeun ? ' · 대운 ' + b.daeun : '') }), h('span', { class: 'tag', text: b.road })),
+      h('p', { class: 'rp-basis', text: '천간/지지 십성 ' + b.god + (b.use ? ' · ' + b.use + '의 해' : '') }),
+      h('div', { class: 'kw rp-chips' }, b.keywords.map(function (k) { return h('span', { text: k }); })), h('p', { text: b.flow }),
+      b.rels.map(function (x) { return h('p', {}, h('b', { class: 'rp-lead', text: x.lead + ' ' }), x.text); }),
+      h('dl', { class: 'rp-list' }, b.items.map(function (x) { return [h('dt', { text: x[0] }), h('dd', { text: x[1] })]; })));
+    return null;
+  }
+  pages.report = function () {
+    var p = me(); if (!p) return needPerson('사주팔자 총운 리포트', '11개 챕터로 읽는 나의 사주', 'self', 'report');
+    var r = calc(p); if (!r.ok) return [head('사주팔자 총운 리포트'), h('p', { text: '생년월일을 다시 확인해 주세요.' })];
+    if (!window.CheongdamReport) { loadReport(function (err) { if (parse().name === 'report') { if (err) view.replaceChildren(h('p', { class: 'muted', text: '리포트를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' })); else render(); } }); return [head('사주팔자 총운 리포트'), h('p', { class: 'muted', text: '리포트를 준비하고 있습니다.' })]; }
+    var R = window.CheongdamReport.build(r, p.gender, new Date()), have = {};
+    R.chapters.forEach(function (c) { have[c.no] = c; });
+    var out = [head('사주팔자 총운 리포트', nameOf(p) + ' · ' + birthLine(p)),
+      h('section', { class: 'rp-cover' }, h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
+      h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학을 바탕으로 미리 쓴 풀이를 사주의 특징에 맞춰 고른 것이며, AI가 쓴 글이 아닙니다.' }),
+      h('nav', { class: 'rp-toc', 'aria-label': '목차' }, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'].map(function (no) {
+        return have[no] ? h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-ch' + no); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: no + ' ' + RP_TITLES[no] }) : h('span', { text: no + ' ' + RP_TITLES[no] + ' · 준비 중' });
+      }).concat(have.final ? [h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-chfinal'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: '최종 종합 제언' })] : [])),
+      h('div', { class: 'row-btns' }, h('button', { class: 'btn ghost small-btn', type: 'button', onclick: function () { window.print(); }, text: 'PDF로 저장 (인쇄)' }))];
+    R.chapters.forEach(function (c) {
+      out.push(h('section', { class: 'rp-ch', id: 'rp-ch' + c.no },
+        h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }),
+        h('div', { class: 'rp-sum' }, h('b', { text: '핵심 요약' }), h('ul', {}, c.summary.map(function (s) { return h('li', { text: s }); }))),
+        c.blocks.map(rpBlock),
+        c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));
+    });
+    out.push(h('p', { class: 'note', text: '본 리포트는 전통 사주명리학에 바탕을 둔 해석으로, 과학적으로 검증된 미래 예측이나 의료·법률·금융 분야의 전문적 판단을 대신하지 않습니다.' }));
+    return out;
+  };
+
   // ---------- 주소 ----------
   function parse() {
     var raw = location.hash.replace(/^#\/?/, ''), qi = raw.indexOf('?'), name = qi < 0 ? raw : raw.slice(0, qi), q = {};
@@ -620,7 +680,7 @@
   }
   function go(path) { location.hash = '#/' + (path || ''); }
   var TAB = { home: 'home', calendar: 'calendar', consult: 'consult', my: 'my' };
-  var TITLES = { home: '', total: '사주팔자 총운', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 청담', person: '생년월일 입력', menu: '전체 메뉴' };
+  var TITLES = { home: '', total: '사주팔자 총운', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 청담', person: '생년월일 입력', menu: '전체 메뉴', report: '사주팔자 총운 리포트' };
   var last = null;
   function render() {
     var r = parse(), fn = pages[r.name] || pages.home;
