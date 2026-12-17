@@ -625,12 +625,30 @@
     })();
   }
   var RP_TITLES = { '01': '나의 사주 설계도', '02': '타고난 기질과 본질', '03': '강점과 취약점', '04': '직업운과 사회적 성취', '05': '재물운과 자산 형성', '06': '연애운과 결혼운', '07': '인간관계와 귀인운', '08': '생활과 심리적 균형', '09': '평생 대운 분석', '10': '향후 10년 세운 분석', '11': '맞춤형 개운법' };
+  // 글 안의 **굵게** 를 <strong>으로 (textContent만 씀, HTML을 넣지 않음)
+  function rich(t) { return String(t).split('**').map(function (x, i) { return i % 2 ? h('strong', { text: x }) : x; }); }
+  function rpWhy(list) { return list && list.length ? h('details', { class: 'rp-why' }, h('summary', { text: '명리학적 해석 근거' }), list.map(function (t) { return h('p', { text: t }); })) : null; }
   function rpBlock(b) {
+    if (b.t === 'sec') return h('section', { class: 'rp-sec' + (b.now ? ' now' : ''), id: b.id ? 'rp-' + b.id : null },
+      h('div', { class: 'rp-label', text: b.label }), h('h3', { class: 'rp-title', text: b.title }),
+      b.intro ? h('p', { class: 'rp-intro', text: b.intro }) : null,
+      h('p', { class: 'rp-core' }, rich(b.core)),
+      b.deep.map(function (t) { return h('p', {}, rich(t)); }),
+      b.items ? h('div', { class: 'rp-cards' }, b.items.map(function (x) { return h('div', { class: 'rp-card' }, h('b', { text: x.title }), h('span', { text: x.text })); })) : null,
+      (b.notes || []).map(function (x) { return h('p', { class: 'rp-note' }, x[0] ? h('b', { class: 'rp-lead', text: x[0] + ' ' }) : null, rich(x[1])); }),
+      b.swatch ? [h('div', { class: 'rp-swatch' }, b.swatch.names.map(function (n, i) { return h('span', {}, h('i', { style: 'background:' + b.swatch.hex[i] }), n); })), h('p', { class: 'rp-note', text: b.swatch.text })] : null,
+      b.apply.length ? h('div', { class: 'rp-apply' }, b.apply.map(function (x) { return h('div', {}, h('b', { text: x[0] }), h('span', { text: x[1] })); })) : null,
+      b.chips ? h('div', { class: 'rp-chipbox' }, h('b', { text: b.chipsLabel || '' }), h('div', { class: 'kw rp-chips' }, b.chips.map(function (k) { return h('span', { text: k }); }))) : null,
+      b.strategy.length ? h('div', { class: 'rp-strat' }, h('b', { text: '활용 전략' }), h('ul', {}, b.strategy.map(function (s) { return h('li', { text: s }); }))) : null,
+      rpWhy(b.basis));
     if (b.t === 'h3') return h('h3', { class: 'rp-h', id: b.id ? 'rp-' + b.id : null, text: b.text });
-    if (b.t === 'p') return h('p', {}, b.lead ? h('b', { class: 'rp-lead', text: b.lead + ' ' }) : null, b.text);
-    if (b.t === 'basis') return h('p', { class: 'rp-basis', text: b.text });
+    if (b.t === 'p') return h('p', {}, b.lead ? h('b', { class: 'rp-lead', text: b.lead + ' ' }) : null, rich(b.text));
+    if (b.t === 'note') return h('p', { class: 'rp-basis', text: b.text });
     if (b.t === 'chips') return h('div', { class: 'kw rp-chips' }, b.items.map(function (k) { return h('span', { text: k }); }));
-    if (b.t === 'list') return h('dl', { class: 'rp-list' }, b.items.map(function (x) { return [h('dt', { text: x[0] }), h('dd', { text: x[1] })]; }));
+    if (b.t === 'list') return h('div', { class: 'rp-list' }, b.items.map(function (x) { return h('div', {}, h('b', { text: x[0] }), h('span', { text: x[1] })); }));
+    if (b.t === 'cards') return h('div', { class: 'rp-cards' }, b.items.map(function (x) { return h('div', { class: 'rp-card' }, h('b', { text: x.title }), h('span', { text: x.text }), x.basis ? h('small', { text: x.basis }) : null); }));
+    if (b.t === 'steps') return h('section', { class: 'rp-sec' }, h('div', { class: 'rp-label', text: b.label }), h('h3', { class: 'rp-title', text: b.title }),
+      h('ol', { class: 'rp-steps' }, b.items.map(function (s) { return h('li', { text: s }); })), rpWhy(b.basis));
     if (b.t === 'pillars') return h('div', { class: 'rp-pillars' }, b.cols.map(function (c) {
       return h('div', {}, h('span', { class: 'pos', text: c.pos }), h('small', { text: c.stemGod }), h('b', { class: 'el' + c.stemEl, text: c.stem }), h('b', { class: 'el' + c.branchEl, text: c.branch }), h('small', { text: c.branchGod }), h('span', { class: 'hid', text: c.hidden }));
     }));
@@ -639,13 +657,13 @@
     if (b.t === 'cycles') return h('div', { class: 'rp-cycles' }, b.items.map(function (x) {
       return h('div', { class: x.now ? 'now' : '' }, h('i', { style: 'height:' + (28 + x.level * 12) + 'px' }), h('b', { text: x.gz }), h('span', { text: x.age + '세' }), h('small', { text: x.stage }));
     }));
-    if (b.t === 'swatch') return h('div', { class: 'rp-swatch' }, b.names.map(function (n, i) { return h('span', {}, h('i', { style: 'background:' + b.hex[i] }), n); }));
-    if (b.t === 'year') return h('div', { class: 'rp-year' },
-      h('div', { class: 'top' }, h('b', { text: b.year + ' ' + b.gz }), h('span', { text: '만 ' + b.age + '세' + (b.daeun ? ' · 대운 ' + b.daeun : '') }), h('span', { class: 'tag', text: b.road })),
-      h('p', { class: 'rp-basis', text: '천간/지지 십성 ' + b.god + (b.use ? ' · ' + b.use + '의 해' : '') }),
-      h('div', { class: 'kw rp-chips' }, b.keywords.map(function (k) { return h('span', { text: k }); })), h('p', { text: b.flow }),
-      b.rels.map(function (x) { return h('p', {}, h('b', { class: 'rp-lead', text: x.lead + ' ' }), x.text); }),
-      h('dl', { class: 'rp-list' }, b.items.map(function (x) { return [h('dt', { text: x[0] }), h('dd', { text: x[1] })]; })));
+    if (b.t === 'year') return h('section', { class: 'rp-year' },
+      h('div', { class: 'top' }, h('b', { text: b.year + ' ' + b.gz }), h('span', { text: '만 ' + b.age + '세' }), h('span', { class: 'tag', text: b.road })),
+      h('h3', { class: 'rp-title', text: b.title }), h('p', { class: 'rp-core' }, rich(b.core)),
+      h('div', { class: 'kw rp-chips' }, b.keywords.map(function (k) { return h('span', { text: k }); })), h('p', {}, rich(b.flow)),
+      b.rels.map(function (t) { return h('p', { class: 'rp-note', text: t }); }),
+      h('div', { class: 'rp-apply' }, b.items.map(function (x) { return h('div', {}, h('b', { text: x[0] }), h('span', { text: x[1] })); })),
+      h('div', { class: 'rp-strat' }, h('b', { text: '그해의 한 가지' }), h('ul', {}, h('li', { text: b.act }))), rpWhy(b.basis));
     return null;
   }
   pages.report = function () {
@@ -656,17 +674,17 @@
     R.chapters.forEach(function (c) { have[c.no] = c; });
     var out = [head('사주팔자 총운 리포트', nameOf(p) + ' · ' + birthLine(p)),
       h('section', { class: 'rp-cover' }, h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
-      h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학을 바탕으로 미리 쓴 풀이를 사주의 특징에 맞춰 고른 것이며, AI가 쓴 글이 아닙니다.' }),
+      h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학으로 분석한 사주의 구조에 맞춰 미리 쓴 풀이를 고른 것이며, AI가 그때그때 쓴 글이 아닙니다. 항목마다 "명리학적 해석 근거"를 누르면 판단의 근거를 볼 수 있습니다.' }),
       h('nav', { class: 'rp-toc', 'aria-label': '목차' }, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'].map(function (no) {
         return have[no] ? h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-ch' + no); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: no + ' ' + RP_TITLES[no] }) : h('span', { text: no + ' ' + RP_TITLES[no] + ' · 준비 중' });
       }).concat(have.final ? [h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-chfinal'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: '최종 종합 제언' })] : [])),
-      h('div', { class: 'row-btns' }, h('button', { class: 'btn ghost small-btn', type: 'button', onclick: function () { window.print(); }, text: 'PDF로 저장 (인쇄)' }))];
+      h('div', { class: 'row-btns' }, h('button', { class: 'btn ghost small-btn', type: 'button', onclick: function () { document.querySelectorAll('details.rp-why').forEach(function (d) { d.open = true; }); window.print(); }, text: 'PDF로 저장 (인쇄)' }))];
     R.chapters.forEach(function (c) {
       out.push(h('section', { class: 'rp-ch', id: 'rp-ch' + c.no },
         h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }),
         h('div', { class: 'rp-sum' }, h('b', { text: '핵심 요약' }), h('ul', {}, c.summary.map(function (s) { return h('li', { text: s }); }))),
         c.blocks.map(rpBlock),
-        c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));
+        c.showActions && c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));
     });
     out.push(h('p', { class: 'note', text: '본 리포트는 전통 사주명리학에 바탕을 둔 해석으로, 과학적으로 검증된 미래 예측이나 의료·법률·금융 분야의 전문적 판단을 대신하지 않습니다.' }));
     return out;
@@ -694,6 +712,7 @@
     last = location.hash;
   }
   window.addEventListener('hashchange', render);
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('details.rp-why').forEach(function (d) { d.open = true; }); });
   render();
 
   // 오프라인에서도 열리도록 (http(s)에서만)

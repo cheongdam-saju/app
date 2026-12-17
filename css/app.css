@@ -269,9 +269,9 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-act{border-color:var(--gold);margin-top:16px}
 .rp-sum b,.rp-act b{font-size:var(--fs-sub);color:var(--green)}
 .rp-sum ul,.rp-act ul{margin:6px 0 0;padding-left:18px;font-size:var(--fs-sub);line-height:var(--lh-tight)}
-.rp-list{display:grid;grid-template-columns:72px 1fr;gap:6px 10px;margin:8px 0;font-size:var(--fs-sub);line-height:var(--lh-tight)}
-.rp-list dt{color:var(--green);font-weight:600}
-.rp-list dd{margin:0}
+.rp-list{display:grid;gap:8px;margin:10px 0}
+.rp-list>div{background:var(--cream);border:1px solid #EDE3D2;border-radius:12px;padding:10px 14px;display:grid;gap:3px;font-size:var(--fs-sub);line-height:var(--lh-tight)}
+.rp-list b{color:var(--green);font-weight:700}
 .rp-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .rp-pillars div{background:var(--cream);border:1px solid #EDE3D2;border-radius:12px;padding:8px 4px;text-align:center;display:grid;gap:2px}
 .rp-pillars .pos{font-size:var(--fs-label);color:var(--gray)}
@@ -292,7 +292,7 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-swatch{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;font-size:var(--fs-sub)}
 .rp-swatch span{display:flex;align-items:center;gap:6px}
 .rp-swatch i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line)}
-.rp-year{background:var(--cream);border:1px solid #EDE3D2;border-radius:14px;padding:12px 14px;margin:12px 0}
+.rp-year{background:#FFFDF8;border:1px solid #EDE3D2;border-radius:14px;padding:12px 14px;margin:12px 0}
 .rp-year .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
 .rp-year .top b{font:700 var(--fs-h2) var(--serif);color:var(--green)}
 .rp-year .top span{font-size:var(--fs-label);color:var(--gray)}
@@ -308,3 +308,28 @@ nav.tabs a.on .fillable{fill:currentColor}
   .rp-year,.rp-sum,.rp-act,.rp-pillars,.rp-cycles{break-inside:avoid}
   .rp-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* 리포트 v2 (2026-12-17): 항목마다 제목 → 핵심 통찰 → 해석 → 적용 카드 → 활용 전략 → 근거 펼쳐보기. 모바일에서 좌우 2열을 쓰지 않는다. */
+.rp-sec{margin:22px 0;padding:18px 18px 12px;background:#FFFDF8;border:1px solid #EDE3D2;border-radius:16px}
+.rp-sec.now{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.rp-label{font-size:var(--fs-label);color:#7C6638;letter-spacing:.02em}
+.rp-title{font:700 var(--fs-h1)/var(--lh-title) var(--serif);color:var(--green);margin:4px 0 10px}
+.rp-core{font-weight:600;color:var(--ink,#1F2A24);border-left:3px solid var(--gold);padding-left:10px}
+.rp-intro{color:var(--gray)}
+.rp-ch strong{color:var(--green);font-weight:700}
+.rp-note{font-size:var(--fs-sub)!important}
+.rp-apply{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+@media (min-width:560px){.rp-apply{grid-template-columns:1fr 1fr}}
+.rp-apply>div,.rp-card{background:var(--cream);border:1px solid #EDE3D2;border-radius:12px;padding:10px 12px;display:grid;gap:3px;font-size:var(--fs-sub);line-height:var(--lh-tight)}
+.rp-apply b,.rp-card b{color:var(--green)}
+.rp-card small{font-size:var(--fs-label);color:var(--gray)}
+.rp-cards{display:grid;gap:8px;margin:12px 0}
+.rp-strat{border-top:1px solid #EDE3D2;margin-top:12px;padding-top:10px}
+.rp-strat b,.rp-chipbox b{font-size:var(--fs-sub);color:var(--green)}
+.rp-strat ul{margin:6px 0 0;padding-left:18px;font-size:var(--fs-sub);line-height:var(--lh-tight)}
+.rp-steps{margin:8px 0;padding-left:20px;font-size:var(--fs-sub);line-height:var(--lh-body)}
+.rp-why{margin-top:10px;font-size:var(--fs-label);color:var(--gray)}
+.rp-why summary{cursor:pointer;color:#7C6638;font-weight:600;padding:6px 0;list-style-position:inside}
+.rp-why p{font-size:var(--fs-label)!important;line-height:var(--lh-tight)!important;margin:4px 0!important;border-left:2px solid var(--line);padding-left:8px}
+.rp-year .rp-title{margin-top:8px}
+@media print{.rp-sec,.rp-year,.rp-apply>div,.rp-card{break-inside:avoid}.rp-why summary{list-style:none}}
