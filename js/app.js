@@ -681,7 +681,7 @@
       h('div', { class: 'row-btns' }, h('button', { class: 'btn ghost small-btn', type: 'button', onclick: function () { document.querySelectorAll('details.rp-why').forEach(function (d) { d.open = true; }); window.print(); }, text: 'PDF로 저장 (인쇄)' }))];
     R.chapters.forEach(function (c) {
       out.push(h('section', { class: 'rp-ch', id: 'rp-ch' + c.no },
-        h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }), c.lead ? h('p', { class: 'rp-lead', text: c.lead }) : null,
+        h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }), c.lead ? h('p', { class: 'rp-chlead', text: c.lead }) : null,
         h('div', { class: 'rp-sum' }, h('b', { text: '핵심 요약' }), h('ul', {}, c.summary.map(function (s) { return h('li', { text: s }); }))),
         c.blocks.map(rpBlock),
         c.showActions && c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: c.actionsTitle || '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));

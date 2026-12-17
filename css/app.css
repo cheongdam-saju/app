@@ -339,6 +339,6 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-year .rp-title{margin-top:8px}
 @media print{.rp-sec,.rp-year,.rp-apply>div,.rp-card{break-inside:avoid}.rp-why summary{list-style:none}}
 
-/* 성함 (2026-12-17): 표지의 "○○ 님의 리포트"와 장 도입 문장 */
+/* 성함 (2026-12-17): 표지의 "○○ 님의 리포트"와 장 도입 문장 (rp-lead·rp-intro는 이미 쓰는 이름이라 rp-chlead) */
 .rp-for{font:500 var(--fs-sub) var(--sans);color:var(--gold);margin:6px 0 0}
-.rp-ch .rp-lead{font:500 var(--fs-insight)/1.6 var(--serif);color:var(--ink);margin:0 0 var(--gap-p)}
+.rp-ch .rp-chlead{font:500 var(--fs-insight)/1.6 var(--serif);color:var(--ink);margin:0 0 var(--gap-p)}
