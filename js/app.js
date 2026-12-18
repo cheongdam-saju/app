@@ -658,12 +658,51 @@
     if (b.t === 'cycles') return h('div', { class: 'rp-cycles' }, b.items.map(function (x) {
       return h('div', { class: x.now ? 'now' : '' }, h('i', { style: 'height:' + (28 + x.level * 12) + 'px' }), h('b', { text: x.gz }), h('span', { text: x.age + '세' }), h('small', { text: x.stage }));
     }));
-    if (b.t === 'year') return h('section', { class: 'rp-year' },
+    // v4 시각화 카드 (2026-12-18, 기준 design/report_v4_visual_criteria.md)
+    if (b.t === 'paradox') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'THE PARADOX OF YOU' }), h('h3', { class: 'rp-vt', text: '나라는 사람의 역설' }),
+      h('div', { class: 'rp-two' }, [['스스로 인식하는 나', b.inner], ['타인에게 비칠 수 있는 나', b.outer]].map(function (x) { return h('div', {}, h('small', { text: x[0] }), h('b', { text: x[1].name }), h('span', { text: x[1].desc })); })),
+      h('p', { class: 'rp-vline', text: b.line }), h('p', { class: 'rp-vbold', text: b.bold }), rpWhy(b.basis));
+    if (b.t === 'drive') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'DRIVING FORCE' }), h('h3', { class: 'rp-vt', text: '무엇이 나를 움직이는가' }),
+      h('div', { class: 'rp-dots' }, b.items.map(function (x) { var d = []; for (var i = 0; i < 5; i++) d.push(h('i', { class: i < x.dots ? 'on' : '' })); return h('div', { 'aria-label': x.name + ' 5칸 중 ' + x.dots + '칸' }, h('span', { text: x.name }), h('em', {}, d)); })),
+      h('p', { class: 'rp-vline', text: b.line }), h('p', { class: 'rp-vnote', text: b.note }), rpWhy(b.basis));
+    if (b.t === 'formula') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'PERSONAL SUCCESS FORMULA' }), h('h3', { class: 'rp-vt', text: b.label }),
+      h('div', { class: 'rp-fx' }, b.success.terms.map(function (t, i) { return [i ? h('i', { text: '+' }) : null, h('b', { text: t })]; }), h('hr'), h('strong', { text: b.success.result })),
+      h('h4', { class: 'rp-vs', text: '반대로 경계해야 할 실패 방정식' }),
+      h('div', { class: 'rp-fx bad' }, h('b', { text: b.fail.terms.join(' + ') }), h('i', { text: '↓' }), h('strong', { text: b.fail.result })), rpWhy(b.basis));
+    if (b.t === 'career') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'BEST STAGE' }), h('h3', { class: 'rp-vt', text: '재능이 가장 빛나는 무대' }),
+      h('ol', { class: 'rp-top5' }, b.top5.map(function (x) { return h('li', {}, h('b', { text: x.name }), h('span', { text: x.why })); })),
+      h('div', { class: 'rp-rows' }, b.rows.map(function (x) { return h('div', {}, h('span', { text: x[0] }), h('b', { text: x[1] })); })), rpWhy(b.basis));
+    if (b.t === 'wealthType') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'WEALTH PROFILE' }), h('h3', { class: 'rp-vt', text: '나는 어떤 방식으로 돈을 버는 사람인가' }),
+      h('div', { class: 'rp-type' }, h('small', { text: '재물 성향 유형' }), h('b', { text: b.name }), h('span', { text: b.desc })),
+      h('div', { class: 'rp-rows' }, b.rows.map(function (x) { return h('div', {}, h('span', { text: x[0] }), h('b', { text: x[1] })); })), rpWhy(b.basis));
+    if (b.t === 'love') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'ATTRACTION & HARMONY' }), h('h3', { class: 'rp-vt', text: '끌리는 사람과 잘 맞는 사람' }),
+      h('div', { class: 'rp-two' }, [['처음 끌리는 상대', b.attract], ['오래 조화를 이루는 상대', b.harmony]].map(function (x) { return h('div', {}, h('small', { text: x[0] }), h('b', { text: x[1].name }), h('span', { text: x[1].desc })); })),
+      h('p', { class: 'rp-vline', text: b.line }), rpWhy(b.basis));
+    if (b.t === 'graph') {
+      var W = 320, H = 130, n = b.items.length, xs = function (i) { return 16 + i * (W - 32) / Math.max(1, n - 1); }, ys = function (v) { return 100 - (v + 1.5) / 4.5 * 80; };
+      var pts = b.items.map(function (x, i) { return [xs(i), ys(x.level)]; }), d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="평생 대운 흐름 그래프"><path d="' + d + ' L' + xs(n - 1).toFixed(1) + ' 108 L16 108 Z" fill="#EDE3D2" opacity=".7"/><path d="' + d + '" fill="none" stroke="#103D2C" stroke-width="2.2" stroke-linejoin="round"/>' +
+        b.items.map(function (x, i) { var on = x.now || x.age === b.peak; return '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(x.level).toFixed(1) + '" r="' + (on ? 5 : 3) + '" fill="' + (x.now ? '#103D2C' : x.age === b.peak ? '#B89A60' : '#FFFDF8') + '" stroke="#103D2C" stroke-width="1.2"/><text x="' + xs(i).toFixed(1) + '" y="124" text-anchor="middle" font-size="10" fill="#756D60">' + x.age + '세</text>'; }).join('') + '</svg>';
+      var g = h('div', { class: 'rp-graph' }); g.innerHTML = svg; // 숫자와 고정 문자열만 들어감
+      return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'LIFETIME ROADMAP' }), h('h3', { class: 'rp-vt', text: '내 인생의 가장 빛나는 계절' }), g,
+        h('p', { class: 'rp-vnote', text: '● 짙은 점: 지금 대운 · 금색 점: 가장 높은 대운' }),
+        b.peaks.length ? h('div', { class: 'rp-rows gold' }, b.peaks.map(function (x) { return h('div', {}, h('span', { text: x[0] }), h('b', { text: x[1] })); })) : null,
+        h('p', { class: 'rp-vnote', text: b.note }));
+    }
+    if (b.t === 'road') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: '10-YEAR ROADMAP' }), h('h3', { class: 'rp-vt', text: '앞으로 10년의 로드맵' }),
+      h('div', { class: 'rp-road' }, b.years.map(function (y) { return h('div', { class: 'ph-' + y.phase }, h('b', { text: String(y.year) }), h('span', { text: y.name }), h('small', { text: y.area })); })),
+      h('div', { class: 'rp-rows' }, b.legend.map(function (x) { return h('div', {}, h('span', { text: x[0] }), h('b', { text: x[1] })); })), rpWhy(b.basis));
+    if (b.t === 'curation') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'PERSONAL LIFESTYLE CURATION' }), h('h3', { class: 'rp-vt', text: '나를 위한 개운 큐레이션' }),
+      h('div', { class: 'rp-cur' }, b.items.map(function (x) { return h('div', {}, h('small', { text: x[0] }), h('b', { text: x[1] })); })),
+      h('h4', { class: 'rp-vs', text: '나의 개운 컬러 팔레트' }),
+      h('div', { class: 'rp-pal' }, b.names.map(function (n, i) { return h('div', {}, h('i', { style: 'background:' + b.hex[i] }), h('span', { text: n })); })),
+      h('p', { class: 'rp-vnote', text: b.text }), rpWhy(b.basis));
+    if (b.t === 'year') return h('section', { class: 'rp-year' + (b.brief ? ' brief' : '') },
       h('div', { class: 'top' }, h('b', { text: b.year + ' ' + b.gz }), h('span', { text: '만 ' + b.age + '세' }), h('span', { class: 'tag', text: b.road })),
       h('h3', { class: 'rp-title', text: b.title }), h('p', { class: 'rp-core' }, rich(b.core)),
-      h('div', { class: 'kw rp-chips' }, b.keywords.map(function (k) { return h('span', { text: k }); })), h('p', {}, rich(b.flow)),
+      h('div', { class: 'kw rp-chips' }, b.keywords.map(function (k) { return h('span', { text: k }); })), b.flow ? h('p', {}, rich(b.flow)) : null,
       b.rels.map(function (t) { return h('p', { class: 'rp-note', text: t }); }),
-      h('div', { class: 'rp-apply' }, b.items.map(function (x) { return h('div', {}, h('b', { text: x[0] }), h('span', { text: x[1] })); })),
+      b.items.length ? h('div', { class: 'rp-apply' }, b.items.map(function (x) { return h('div', {}, h('b', { text: x[0] }), h('span', { text: x[1] })); })) : null,
       h('div', { class: 'rp-strat' }, h('b', { text: '그해의 한 가지' }), h('ul', {}, h('li', { text: b.act }))), rpWhy(b.basis));
     return null;
   }
@@ -676,6 +715,10 @@
     var out = [head('사주팔자 총운 리포트', nameOf(p) + ' · ' + birthLine(p)),
       h('section', { class: 'rp-cover' }, h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), R.name ? h('p', { class: 'rp-for', text: R.name + ' 님의 사주팔자 총운 리포트' }) : null, h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
       h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학의 규칙으로 사주의 구조를 계산하고, 그 구조에 맞춰 미리 써 둔 풀이를 골라 자동으로 만든 리포트입니다. 상담사가 직접 쓴 글이 아닙니다. 항목마다 "명리학적 해석 근거"를 누르면 판단의 근거를 볼 수 있습니다.' }),
+      R.glance ? h('section', { class: 'rp-glance' }, h('div', { class: 'en', text: 'CHEONGDAM · PERSONAL BLUEPRINT' }), h('p', { class: 'rp-gk', text: '한눈에 읽는 나의 사주' }),
+        h('h2', { text: (R.name ? R.name + (function (c) { return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이라는' : '라는'; })(R.name.charCodeAt(R.name.length - 1)) + ' 사람' : '나라는 사람') }), h('p', { class: 'rp-gp', text: R.glance.pillar + ' · ' + R.glance.type }), h('hr'),
+        h('p', { class: 'rp-gl', text: R.glance.line }), h('hr'),
+        h('div', { class: 'rp-grows' }, R.glance.rows.map(function (x) { return h('div', {}, h('small', { text: x[0] }), h('b', { text: x[1] })); }))) : null,
       h('nav', { class: 'rp-toc', 'aria-label': '목차' }, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'].map(function (no) {
         return have[no] ? h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-ch' + no); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: no + ' ' + RP_TITLES[no] }) : h('span', { text: no + ' ' + RP_TITLES[no] + ' · 준비 중' });
       }).concat(have.final ? [h('a', { href: '#/report', onclick: function (ev) { ev.preventDefault(); var el = document.getElementById('rp-chfinal'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, text: '최종 종합 제언' })] : [])),
@@ -683,6 +726,7 @@
     R.chapters.forEach(function (c) {
       out.push(h('section', { class: 'rp-ch', id: 'rp-ch' + c.no },
         h('div', { class: 'en', text: c.no === 'final' ? 'FINAL ADVICE' : 'CHAPTER ' + c.no }), h('h2', { text: c.title }), c.lead ? h('p', { class: 'rp-chlead', text: c.lead }) : null,
+        c.insight ? h('blockquote', { class: 'rp-insight' }, c.insightLabel ? h('small', { text: c.insightLabel }) : null, h('p', { text: c.insight })) : null,
         h('div', { class: 'rp-sum' }, h('b', { text: '핵심 요약' }), h('ul', {}, c.summary.map(function (s) { return h('li', { text: s }); }))),
         c.blocks.map(rpBlock),
         c.showActions && c.actions.length ? h('div', { class: 'rp-act' }, h('b', { text: c.actionsTitle || '실천 전략' }), h('ul', {}, c.actions.map(function (s) { return h('li', { text: s }); }))) : null));
