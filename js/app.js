@@ -638,6 +638,7 @@
       (b.notes || []).map(function (x) { return h('p', { class: 'rp-note' }, x[0] ? h('b', { class: 'rp-lead', text: x[0] + ' ' }) : null, rich(x[1])); }),
       b.swatch ? [h('div', { class: 'rp-swatch' }, b.swatch.names.map(function (n, i) { return h('span', {}, h('i', { style: 'background:' + b.swatch.hex[i] }), n); })), h('p', { class: 'rp-note', text: b.swatch.text })] : null,
       b.apply.length ? h('div', { class: 'rp-apply' }, b.apply.map(function (x) { return h('div', {}, h('b', { text: x[0] }), h('span', { text: x[1] })); })) : null,
+      b.close ? h('p', { class: 'rp-close' }, rich(b.close)) : null,
       b.chips ? h('div', { class: 'rp-chipbox' }, h('b', { text: b.chipsLabel || '' }), h('div', { class: 'kw rp-chips' }, b.chips.map(function (k) { return h('span', { text: k }); }))) : null,
       b.strategy.length ? h('div', { class: 'rp-strat' }, h('b', { text: '활용 전략' }), h('ul', {}, b.strategy.map(function (s) { return h('li', { text: s }); }))) : null,
       rpWhy(b.basis));

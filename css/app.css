@@ -329,6 +329,9 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-apply b,.rp-card b{color:var(--green)}
 .rp-card small{font-size:var(--fs-label);color:var(--gray)}
 .rp-cards{display:grid;gap:8px;margin:12px 0}
+/* v3 (2026-12-18): 맺음 문장. 분석을 관통하는 통찰 한두 문장, 활용 전략 앞 */
+.rp-ch .rp-close{font:500 var(--fs-body)/1.75 var(--serif);color:var(--green);text-align:center;margin:16px 6px 4px;padding:12px 4px 0;border-top:1px solid #EDE3D2}
+.rp-ch .rp-close::before{content:"";display:block;width:28px;height:2px;background:var(--gold);margin:0 auto 10px}
 .rp-strat{border-top:1px solid #EDE3D2;margin-top:12px;padding-top:10px}
 .rp-strat b,.rp-chipbox b{font-size:var(--fs-sub);color:var(--green)}
 .rp-strat ul{margin:6px 0 0;padding-left:18px;font-size:var(--fs-sub);line-height:var(--lh-tight)}

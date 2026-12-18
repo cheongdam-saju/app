@@ -2,7 +2,8 @@
    계산(saju.js, luck.js)으로 특징을 뽑고, 미리 쓴 글(report-texts.js)을 골라 블록으로 만든다. 글은 AI로 만들지 않는다.
    항목(sec)마다 ① 통찰형 제목 ② 핵심 통찰 ③ 심층 해석 ④ 현실적 적용 ⑤ 활용 전략 ⑥ 명리학적 근거(펼쳐보기) 순서.
    명리 용어는 근거(basis)에만 쓴다. 모든 장이 같은 판단값(top, second, frame, ys, st)을 쓴다 (일관성).
-   기획: website/design/report_plan.md, 글: design/texts-draft/report_v2/ */
+   v3 (2026-12-18, 협업자 "문체 및 필력 고도화 지침"): 항목마다 맺음 문장(close)을 더하고, 글 안의 "○○ 님"을 고객 성함(없으면 "당신")으로 바꾼다.
+   기획: website/design/report_plan.md, 글: design/texts-draft/report_v3/ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
   else root.CheongdamReport = factory(root.Saju, root.CheongdamLuck, root.CheongdamTexts, root.CheongdamReportTexts);
@@ -54,14 +55,25 @@
   };
 
   function sec(label, F, basis, more) {
-    var b = { t: 'sec', label: named(label), title: F.title, core: F.core, deep: (F.deep || []).slice(), apply: [], strategy: (F.strategy || []).slice(), basis: (basis || []).filter(Boolean) };
+    var b = { t: 'sec', label: named(label), title: F.title, core: F.core, deep: (F.deep || []).slice(), apply: [], strategy: (F.strategy || []).slice(), close: F.close || '', basis: (basis || []).filter(Boolean) };
     if (F.apply) Object.keys(F.apply).forEach(function (k) { b.apply.push([APPLY[k] || k, F.apply[k]]); });
     if (more) for (var k in more) if (more[k] !== undefined && more[k] !== null) b[k] = more[k];
     return b;
   }
 
+  // 글 안의 성함 자리 "○○ 님" (v3). 이름이 없으면 "당신"으로. 같은 이름이면 다시 만들지 않는다.
+  var RT0 = RT, RTWHO = null;
+  function nameTexts() {
+    if (RTWHO === WHO) return;
+    RTWHO = WHO;
+    var to = WHO ? JSON.stringify(WHO + ' 님').slice(1, -1) : '당신';
+    var js0 = JSON.stringify(RT0).split('○○ 님').join(to);
+    if (WHO) js0 = js0.split('당신').join(to); // 성함이 있으면 글 속 "당신"도 성함으로
+    RT = JSON.parse(js0);
+  }
   function build(r, gender, now, name) {
     WHO = cleanName(name);
+    nameTexts();
     var A = RT.ch01, dm = r.dayMaster, dmEl = S.STEM_ELEMENT[dm], P = r.pillars, N = LK.natal(r), ys = LK.yongsin(r), st = ys.strength.state;
     var g = gender === 'male' ? 'm' : gender === 'female' ? 'f' : '';
     var nowMs = (now || new Date()).getTime(), thisYear = S.yearAt(new Date(nowMs)).sajuYear;
@@ -239,7 +251,7 @@
       cyc.forEach(function (x) {
         var F = x.F, isCur = x.i === cur, rel = [];
         x.links.forEach(function (l) { l.links.forEach(function (t) { if (!seenR9[t]) { seenR9[t] = 1; rel.push(['원래 사주와 만나는 지점', B.rel[t]]); } }); });
-        var b = sec(Math.round(x.c.fromAge) + '세 ' + gz(x.c) + ' 대운 · ' + F.keyword + (isCur ? ' · 지금' : ''), { title: F.title, core: F.core, deep: [F.text] }, [
+        var b = sec(Math.round(x.c.fromAge) + '세 ' + gz(x.c) + ' 대운 · ' + F.keyword + (isCur ? ' · 지금' : ''), { title: F.title, core: F.core, deep: [F.text], close: F.close }, [
           x.c.fromYear + '~' + x.c.toYear + '년 무렵. 대운 천간 ' + js(x.c.s, '은', '는') + ' ' + x.god + (USEN[x.use] ? ', ' + EL[S.STEM_ELEMENT[x.c.s]] + ' 기운이라 ' + USEN[x.use] + '입니다.' : '입니다.') + ' 시기 구분: ' + x.stages.map(function (s) { return B.stage[s].name; }).join(', ') + '.',
           x.links.length ? x.links.map(function (l) { return '원국 ' + POSB[l.pos] + '와 ' + l.links.map(function (t) { return RELN[t]; }).join('·'); }).join(', ') + '.' : ''], { id: isCur ? 'now' : '', now: isCur, notes: rel });
         b.apply = isCur ? [['일', F.work], ['돈', F.money], ['사람', F.people], ['기회', F.chance], ['조심할 점', F.caution]] : [];
@@ -290,7 +302,7 @@
 
     // ── CHAPTER 11 맞춤형 개운법
     var D = RT.ch11, E = D.el[ys.yong], c11 = [];
-    c11.push(sec('타고난 운을 확장하는 생활 설계', { title: E.title, core: E.core, deep: [E.why] }, ['용신 ' + EL[ys.yong] + '(' + HJ[ys.yong] + ') 기운을 생활 속에서 가까이하는 방법입니다.'],
+    c11.push(sec('타고난 운을 확장하는 생활 설계', { title: E.title, core: E.core, deep: [E.why], close: E.close }, ['용신 ' + EL[ys.yong] + '(' + HJ[ys.yong] + ') 기운을 생활 속에서 가까이하는 방법입니다.'],
       { swatch: { names: E.color.names, hex: E.color.hex, text: E.color.text } }));
     var c11s = c11[0];
     c11s.apply = [['옷과 액세서리', E.fashion], ['소재와 질감', E.material], ['집', E.home], ['일하는 자리', E.work], ['곁에 둘 것', E.items], ['취미', E.hobby], ['마음이 편한 곳', E.calm], ['자연과 장소', E.nature], ['생활습관', E.habit], ['사람과 활동', E.social]];
