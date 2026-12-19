@@ -58,7 +58,11 @@
     final: '지금까지의 분석을 모아 {N} 님께 드리는 마지막 제언입니다.'
   };
 
+  // 확인표 #13 (2026-12-19): 장 끝 실천 전략은 그 장 항목들의 구조별 전략(큰 틀·기질·용신에 따라 다름)에서 먼저 고르고, 모자라면 사주의 힘(강·중·약) 전략으로 채운다
+  var SP = [];
+  function acts(fallback) { var out = []; SP.concat(fallback || []).forEach(function (x) { if (x && out.indexOf(x) < 0 && out.length < 3) out.push(x); }); SP = []; return out; }
   function sec(label, F, basis, more) {
+    if (F.strategy && F.strategy[0]) SP.push(F.strategy[0]);
     var b = { t: 'sec', label: named(label), title: F.title, core: F.core, deep: (F.deep || []).slice(), apply: [], strategy: [], close: F.close || '', basis: (basis || []).filter(Boolean) }; // v4: 활용 전략은 장 끝 실천 전략으로
     if (F.apply) Object.keys(F.apply).forEach(function (k) { b.apply.push([APPLY[k] || k, F.apply[k]]); });
     if (more) for (var k in more) if (more[k] !== undefined && more[k] !== null) b[k] = more[k];
@@ -118,7 +122,7 @@
     var chapters = [];
     function short(label, b) { return label + ' · ' + b.title; }
 
-    // ── CHAPTER 01 나의 사주 설계도
+    SP = []; // ── CHAPTER 01 나의 사주 설계도
     var c1 = [], FR = A.frame[frame], rooted = N.rooted ? 'rooted' : 'unrooted', PW = A.power[st + '-' + rooted], ND = A.need[ys.why];
     c1.push({ t: 'pillars', cols: keysPos.slice().reverse().map(function (k) {
       return { pos: POSN[k], stem: S.STEMS[P[k].s], stemGod: N.stems[k].god, branch: S.BRANCHES[P[k].b], branchGod: N.branches[k].god,
@@ -152,9 +156,9 @@
     var oneLine = FR.core;
     var TY4 = V.types[frame];
     function isWord(t) { return (WHO ? WHO + ' 님은 ' : '') + t + '입니다.'; }
-    chapters.push({ id: 'ch01', no: '01', title: '나의 사주 설계도', insight: isWord(TY4.line), insightLabel: TY4.name, summary: [short('큰 틀', FR), short('에너지', PW), short('균형', ND)], blocks: c1, actions: A.actions[st], showActions: true });
+    chapters.push({ id: 'ch01', no: '01', title: '나의 사주 설계도', insight: isWord(TY4.line), insightLabel: TY4.name, summary: [short('큰 틀', FR), short('에너지', PW), short('균형', ND)], blocks: c1, actions: acts(A.actions[st]), showActions: true });
 
-    // ── CHAPTER 02 타고난 기질과 본질
+    SP = []; // ── CHAPTER 02 타고난 기질과 본질
     var X2 = RT.ch02, c2 = [], DMF = X2.dm[dm][st], FC = X2.face[monthG][dayG], TH = X2.think[top][st];
     var pairKey = REL5.indexOf(top) < REL5.indexOf(second) ? top + '+' + second : second + '+' + top, PR = X2.pair[pairKey], EV = X2.env[st];
     c2.push(sec('당신을 움직이는 내면의 동력', DMF, ['태어난 날의 기운 ' + S.STEMS[dm] + EL[dmEl] + '(' + A.stemImage[dm] + ')에 사주의 힘(' + STK[st] + ')을 함께 보았습니다. 태어난 날 하나만으로 성격을 정하지 않습니다.']));
@@ -169,16 +173,16 @@
       basis: drv.map(function (k) { return V.drive.label[k] + ' = ' + GSHORT[k] + ' 비중 ' + pct(share(k)); }) });
     chapters.push({ id: 'ch02', no: '02', title: '타고난 기질과 본질', insight: PX.bold, summary: [short('내면의 동력', DMF), '겉과 속 · ' + V.paradox.inner[dayG].name + '과 ' + V.paradox.outer[monthG].name, short('두 기질의 결합', PR)], blocks: c2, actions: [DMF.strategy[0], PR.strategy[0], EV.strategy[0]] });
 
-    // ── CHAPTER 03 강점과 취약점
+    SP = []; // ── CHAPTER 03 강점과 취약점
     var X3 = RT.ch03, c3 = [], ED = X3.edge[top], FL = X3.flip[top][st], LK3 = X3.lack[none[0] || 'full'], F3 = X3.formula[frame];
     c3.push(sec('당신만의 대체 불가능한 경쟁력', ED, ['가장 힘이 큰 기질: ' + powLine(top) + '.'], { items: ED.items }));
     c3.push(sec('강점이 한계로 전환되는 순간', FL, ['같은 기질(' + GSHORT[top] + ')이 사주의 힘(' + STK[st] + ')에 따라 지나치게 쓰일 때를 보았습니다.']));
     c3.push(sec('되풀이되는 시행착오의 뿌리', LK3, [none.length ? '사주에 힘이 거의 없는 기질: ' + none.map(function (k) { return GSHORT[k] + '(' + GPLAIN[k] + ')'; }).join(', ') + '.' : '다섯 기질이 모두 조금씩 있습니다.']));
     var FS = V.formula.success[frame], FF = V.formula.fail[top];
     c3.push({ t: 'formula', label: named('당신의 성공 방정식'), success: FS, fail: FF, basis: [GY.clear ? '성공 방정식: 격국 ' + frame + '의 성취 방식입니다.' : frameNote, '실패 방정식: 가장 힘이 큰 기질(' + GSHORT[top] + ')이 지나치게 쓰일 때입니다.'] });
-    chapters.push({ id: 'ch03', no: '03', title: '강점과 취약점', insight: '성취가 향하는 곳은 ' + FS.result + '입니다.', summary: [short('경쟁력', ED), short('강점의 그늘', FL), short('시행착오의 뿌리', LK3)], blocks: c3, actions: X3.manual[st], showActions: true });
+    chapters.push({ id: 'ch03', no: '03', title: '강점과 취약점', insight: '성취가 향하는 곳은 ' + FS.result + '입니다.', summary: [short('경쟁력', ED), short('강점의 그늘', FL), short('시행착오의 뿌리', LK3)], blocks: c3, actions: acts(X3.manual[st]), showActions: true });
 
-    // ── CHAPTER 04 직업운과 사회적 성취
+    SP = []; // ── CHAPTER 04 직업운과 사회적 성취
     var X4 = RT.ch04, c4 = [], SG = X4.stage[frame], fields = [], fseen = {};
     (X4.fieldsGyeok[frame] || []).concat(X4.fieldsEl[ys.yong] || []).forEach(function (f) { if (!fseen[f] && fields.length < 10) { fseen[f] = 1; fields.push(f); } });
     c4.push(sec('당신의 재능이 가장 빛나는 무대', SG, [GY.clear ? '격국 ' + frame + '과 용신 ' + EL[ys.yong] + '에서 골랐습니다.' : frameNote], { notes: [['', X4.fieldNote]] }));
@@ -197,7 +201,7 @@
     c4.push({ t: 'p', text: X4.roadmap[st].text });
     chapters.push({ id: 'ch04', no: '04', title: '직업운과 사회적 성취', insight: '가장 빛나는 역할은 ' + CR.role[frame] + '입니다.', summary: [short('무대', SG), short('조직과 독립', OG), curD ? short('지금 10년', X4.daeun[curD.grp][curD.q]) : '대운은 성별을 넣으면 함께 봅니다.'], blocks: c4, actions: X4.roadmap[st].steps, showActions: true });
 
-    // ── CHAPTER 05 재물운과 자산 형성
+    SP = []; // ── CHAPTER 05 재물운과 자산 형성
     var X5 = RT.ch05, c5 = [], jc = N.gods['정재'] || 0, pc = N.gods['편재'] || 0;
     var jp = jc + pc === 0 ? 'none' : jc > pc ? 'jeong' : pc > jc ? 'pyeon' : 'mixed';
     var typ = (pc > jc && gc.output > 0) ? 'business' : (gc.resource + gc.peer >= 4 || (st === 'strong' && jc > 0)) ? 'asset' : 'labor';
@@ -216,9 +220,9 @@
     if (curD) c5.push({ t: 'p', lead: '지금 10년(' + gz(curD.c) + ' 대운)의 흐름', text: X5.daeun[curD.use] });
     c5.push({ t: 'p', lead: '오래 가져갈 방향', text: X5.longterm[ys.yong] });
     c5.push({ t: 'note', text: X5.note });
-    chapters.push({ id: 'ch05', no: '05', title: '재물운과 자산 형성', insight: WT.desc + '입니다.', summary: [short('재물의 방식', STR5), short('경로', TY), short('습관', HB)], blocks: c5, actions: X5.manual[st], showActions: true });
+    chapters.push({ id: 'ch05', no: '05', title: '재물운과 자산 형성', insight: WT.desc + '입니다.', summary: [short('재물의 방식', STR5), short('경로', TY), short('습관', HB)], blocks: c5, actions: acts(X5.manual[st]), showActions: true });
 
-    // ── CHAPTER 06 연애운과 결혼운
+    SP = []; // ── CHAPTER 06 연애운과 결혼운
     var X6 = RT.ch06, c6 = [], spG = g === 'f' ? 'officer' : g === 'm' ? 'wealth' : '', LV = X6.love[top], PL = X6.palace[dayG], PT = X6.partner[yongG];
     c6.push(sec('끌림과 사랑의 방식', LV, ['가장 힘이 큰 기질: ' + powLine(top) + '.']));
     c6.push(sec('가장 가까운 자리의 관계', PL, ['배우자궁(일지 ' + S.BRANCHES[P.day.b] + ')의 정기는 ' + N.branches.day.god + '(' + GSHORT[dayG] + ')입니다.', spG ? '배우자성은 ' + GSHORT[spG] + '으로 보았고, ' + powLine(spG) + '.' : ''],
@@ -233,9 +237,9 @@
     if (tl.length) c6.push({ t: 'list', items: tl }); else c6.push({ t: 'p', text: X6.timing.none });
     c6.push({ t: 'p', lead: '오래 함께하기 위해', text: X6.marriage[st] });
     c6.push({ t: 'note', text: X6.note });
-    chapters.push({ id: 'ch06', no: '06', title: '연애운과 결혼운', insight: LH.desc, summary: [short('사랑의 방식', LV), short('가까운 관계', PL), short('확장시키는 인연', PT)], blocks: c6, actions: X6.actions[st], showActions: true });
+    chapters.push({ id: 'ch06', no: '06', title: '연애운과 결혼운', insight: LH.desc, summary: [short('사랑의 방식', LV), short('가까운 관계', PL), short('확장시키는 인연', PT)], blocks: c6, actions: acts(X6.actions[st]), showActions: true });
 
-    // ── CHAPTER 07 인간관계와 귀인운
+    SP = []; // ── CHAPTER 07 인간관계와 귀인운
     var X7 = RT.ch07, c7 = [], BS = X7.base[top], NB = X7.noble[yongG], BD = X7.boundary[st];
     c7.push(sec('사람 사이에서 드러나는 당신', BS, ['가장 힘이 큰 기질: ' + powLine(top) + '.']));
     c7.push(sec('당신을 끌어올리는 귀인', NB, ['귀인은 띠나 나이가 아니라 필요한 기운으로 봅니다. 용신 ' + EL[ys.yong] + ' = ' + GSHORT[yongG] + '.'], { notes: none.slice(0, 2).map(function (k) { return ['빈자리를 채워 주는 사람', X7.complement[k]]; }) }));
@@ -243,9 +247,9 @@
     var BO = V.bond[yongG];
     c7.splice(1, 0, { t: 'bond', name: BO.name, traits: BO.traits, where: BO.where, use: BO.use, basis: ['성장시키는 인연: 균형을 잡아 주는 기운(용신) ' + EL[ys.yong] + '이 이 사주에서 ' + GSHORT[yongG] + '에 해당해, 그 기질을 지닌 사람의 모습을 골랐습니다.'] });
     c7.push({ t: 'note', text: X7.note });
-    chapters.push({ id: 'ch07', no: '07', title: '인간관계와 귀인운', insight: NB.title, summary: [short('사람 사이', BS), short('귀인', NB), short('경계', BD)], blocks: c7, actions: X7.actions[st], showActions: true });
+    chapters.push({ id: 'ch07', no: '07', title: '인간관계와 귀인운', insight: NB.title, summary: [short('사람 사이', BS), short('귀인', NB), short('경계', BD)], blocks: c7, actions: acts(X7.actions[st]), showActions: true });
 
-    // ── CHAPTER 08 생활과 심리적 균형
+    SP = []; // ── CHAPTER 08 생활과 심리적 균형
     var X8 = RT.ch08, c8 = [], sea = season(P.month.b), CM = X8.calm[dmEl], DR = X8.drain[top], RH = X8.rhythm[sea], RO = X8.routine[st];
     c8.push(sec('마음이 놓이는 자리', CM, ['태어난 날의 기운 ' + EL[dmEl] + '이 편안해지는 환경입니다.']));
     c8.push(sec('에너지가 새는 순간', DR, ['가장 힘이 큰 기질: ' + powLine(top) + '. 균형을 흔드는 기운: ' + EL[ys.gi] + '.'], { notes: [['감정이 넘치기 전에', X8.overload[ys.gi]]] }));
@@ -257,7 +261,7 @@
     c8.push({ t: 'note', text: X8.note });
     chapters.push({ id: 'ch08', no: '08', title: '생활과 심리적 균형', insight: DR.title, summary: [short('편안한 자리', CM), short('에너지', DR), short('리듬', RH)], blocks: c8, actions: [RO.morning, RO.evening, RO.week] });
 
-    // ── CHAPTER 09 평생 대운
+    SP = []; // ── CHAPTER 09 평생 대운
     var B = RT.ch09, c9 = [], luck = at0, cur = luck ? luck.luckIndex : -1, ninfo = null;
     if (!luck) c9.push({ t: 'p', text: '대운은 성별에 따라 흐르는 방향이 달라 성별을 넣어야 볼 수 있습니다. MY 청담에서 성별을 넣으면 이 장이 채워집니다.' });
     else {
@@ -313,7 +317,7 @@
       '표의 높낮이는 그 10년이 균형에 필요한 기운 쪽인지를 나타낼 뿐, 좋고 나쁨이 아닙니다.'] : ['성별을 넣으면 대운이 채워집니다.'],
       blocks: c9, actions: ninfo ? [ninfo.F.strategy, ninfo.F.chance] : [] });
 
-    // ── CHAPTER 10 향후 10년 세운
+    SP = []; // ── CHAPTER 10 향후 10년 세운
     var seenR10 = {}, C = RT.ch10, c10 = [{ t: 'p', text: C.intro }], road = { challenge: [], build: [], keep: [], explore: [] }, road4 = [], yearBlocks = [];
     yrs.forEach(function (a) {
       var grp = GROUP[a.stemGod], u = a.use || 'plain', Y = (ALTG[a.stemGod] && C.yearAlt ? C.yearAlt : C.year)[grp][u];
@@ -343,7 +347,7 @@
       (road.keep.length ? '내실을 다질 해: ' + road.keep.join(', ') + '년' : '속도를 늦출 해로 고른 해는 없습니다') + '.'],
       blocks: c10, actions: yrs.slice(0, 3).map(function (a) { return a.year + '년: ' + a.Y.act; }), showActions: true });
 
-    // ── CHAPTER 11 맞춤형 개운법
+    SP = []; // ── CHAPTER 11 맞춤형 개운법
     var D = RT.ch11, E = D.el[ys.yong], c11 = [];
     c11.push(sec('타고난 운을 확장하는 생활 설계', { title: E.title, core: E.core, deep: [E.why], close: E.close }, ['용신 ' + EL[ys.yong] + '(' + HJ[ys.yong] + ') 기운을 생활 속에서 가까이하는 방법입니다.'],
       null));
@@ -359,7 +363,7 @@
     c11.push({ t: 'note', text: D.note });
     chapters.push({ id: 'ch11', no: '11', title: '맞춤형 개운법', insight: '나를 위한 색은 ' + E.color.names.join(' · ') + '입니다.', summary: [short('생활 설계', E), '색 · ' + E.color.names.join(', '), E.daily[0]], blocks: c11, actions: E.daily });
 
-    // ── 최종 종합 제언
+    SP = []; // ── 최종 종합 제언
     var XF = RT.final, cf = [], byNo = {}, CO = XF.core[ys.why];
     chapters.forEach(function (c) { byNo[c.no] = c; });
     var lv2 = yrs.map(function (a) { return lvl(a.use || 'plain'); }), h1 = (lv2[0] + lv2[1] + lv2[2] + lv2[3] + lv2[4]) / 5, h2 = (lv2[5] + lv2[6] + lv2[7] + lv2[8] + lv2[9]) / 5, fl = 0;
