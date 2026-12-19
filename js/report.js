@@ -79,6 +79,18 @@
     if (WHO) js0 = js0.split('당신').join(to); // 성함이 있으면 글 속 "당신"도 성함으로
     RT = JSON.parse(js0);
   }
+  // 귀인·신살 (보조). 천을귀인·문창귀인은 일간 기준, 도화·역마·화개는 연지·일지의 삼합 묶음(지지 % 4) 기준.
+  var GUIIN = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [2, 6], [5, 3], [5, 3]], MUNCHANG = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
+  var SAL = { dohwa: [9, 6, 3, 0], yeokma: [2, 11, 8, 5], hwagae: [4, 1, 10, 7] }, PKO = { year: '연지', month: '월지', day: '일지', hour: '시지' };
+  function sinsal(P, dm, keys) {
+    var out = [];
+    function add(k, pos) { var w = PKO[pos] + ' ' + S.BRANCHES[P[pos].b]; var f = out.filter(function (x) { return x.k === k; })[0]; if (!f) out.push({ k: k, where: w }); else if (f.where.indexOf(w) < 0) f.where += ', ' + w; }
+    keys.forEach(function (k) { var b = P[k].b; if (GUIIN[dm].indexOf(b) >= 0) add('guiin', k); if (MUNCHANG[dm] === b) add('munchang', k); });
+    ['dohwa', 'yeokma', 'hwagae'].forEach(function (s) {
+      ['year', 'day'].forEach(function (base) { var t = SAL[s][P[base].b % 4]; keys.forEach(function (k) { if (k !== base && P[k].b === t) add(s, k); }); });
+    });
+    return out;
+  }
   function build(r, gender, now, name) {
     WHO = cleanName(name);
     nameTexts();
@@ -246,6 +258,12 @@
     c7.push(sec('관계의 경계', BD, ['균형을 흔드는 기운(기신) ' + EL[ys.gi] + ' = ' + GSHORT[giG] + '.'], { notes: [['살필 관계 패턴', X7.caution[giG]]] }));
     var BO = V.bond[yongG];
     c7.splice(1, 0, { t: 'bond', name: BO.name, traits: BO.traits, where: BO.where, use: BO.use, basis: ['성장시키는 인연: 균형을 잡아 주는 기운(용신) ' + EL[ys.yong] + '이 이 사주에서 ' + GSHORT[yongG] + '에 해당해, 그 기질을 지닌 사람의 모습을 골랐습니다.'] });
+    // 확인표 total_report #11 (2026-12-19, C-53): 신살·귀인은 구조 뒤에 보조로만 덧붙인다
+    var SS = V.sinsal, found = sinsal(P, dm, keysPos);
+    c7.push({ t: 'p', lead: SS.lead, text: SS.intro });
+    if (found.length) c7.push({ t: 'list', items: found.map(function (f) { return [SS.items[f.k].name + ' · ' + f.where, SS.items[f.k].text]; }) });
+    else c7.push({ t: 'p', text: SS.none });
+    c7.push({ t: 'note', text: '보조 해석의 근거: 천을귀인·문창귀인은 일간 ' + S.STEMS[dm] + ', 도화·역마·화개는 연지 ' + S.BRANCHES[P.year.b] + '·일지 ' + S.BRANCHES[P.day.b] + '의 삼합 묶음을 기준으로 찾았습니다.' });
     c7.push({ t: 'note', text: X7.note });
     chapters.push({ id: 'ch07', no: '07', title: '인간관계와 귀인운', insight: NB.title, summary: [short('사람 사이', BS), short('귀인', NB), short('경계', BD)], blocks: c7, actions: acts(X7.actions[st]), showActions: true });
 

@@ -206,11 +206,16 @@
       if (dr === 'combine') w += 3;
       f.yongDay = se === cx.yong;
     }
-    // 오늘 주의할 점 (2026-12-16): 일지 충 > 올해 충 > 대운 충 > 넘침 > 누름 > 재물 나눔 > 인연 별 눌림. 없으면 steady.
+    // 오늘 주의할 점 (2026-12-16): 일지 충 > 올해 충 > 대운 충 > 일지 형·파·해 > 넘침 > 누름 > 재물 나눔 > 인연 별 눌림. 없으면 steady.
     var sig = [];
     if (br === 'clash') sig.push('clash');
     if (ycl) sig.push('yearclash');
     if (dcl) sig.push('luckclash');
+    // 일지와 형·파·해 (2026-12-19, C-50): 충보다 약한 마찰. 형은 건강, 파는 재물, 해는 관계를 조금 낮춘다.
+    var ln = cx && cx.links ? cx.links : [];
+    if (ln.indexOf('punish') >= 0) { sig.push('punish'); hl -= 4; }
+    if (ln.indexOf('break') >= 0) { sig.push('break'); w -= 4; }
+    if (ln.indexOf('harm') >= 0) { sig.push('harm'); lv -= 4; }
     if (many >= 0 && se === many) sig.push('excess');
     if (ds === 'power' && !strong) sig.push('pressure');
     if (ds === 'same' && !weak) sig.push('rob');
@@ -232,7 +237,7 @@
   function luckCtx(r, gender, y, m, d) {
     if (!LK) return null;
     var ys = r._ys || (r._ys = LK.yongsin(r)), a = LK.at(r, gender, y, m, d);
-    return { ys: ys, at: a, yong: ys.yong, hee: ys.hee, gi: ys.gi, yearB: a.year.b, daeunB: a.daeun ? a.daeun.b : -1 };
+    return { ys: ys, at: a, yong: ys.yong, hee: ys.hee, gi: ys.gi, yearB: a.year.b, daeunB: a.daeun ? a.daeun.b : -1, links: LK.branchLinks ? LK.branchLinks(a.day.b, r.pillars.day.b) : [] };
   }
   function gz(p) { return S.STEMS[p.s] + S.BRANCHES[p.b]; }
   function bars(idx, light, labels) {
@@ -418,7 +423,7 @@
       h('section', { class: 'today-msg' }, h('div', { class: 'en', text: "TODAY'S MESSAGE" }), h('p', { text: pick(D.message[k], 0) })),
       h('section', { class: 'guide premium' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
         h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), h('h2', { text: '오늘의 운을 넘어, 인생의 큰 흐름을 읽다.' }),
-        h('p', { class: 'msg wide', text: '타고난 기질과 인생의 큰 흐름을 사주팔자 총운에서 차분히 살펴보세요.' }),
+        h('p', { class: 'msg wide', text: '타고난 기질과 잠재력, 평생 대운부터 향후 10년의 인생 전략까지 담은 당신만의 인생설계서.' }),
         h('a', { class: 'btn', href: '#/total', text: '나의 사주 깊이 알아보기' })),
       h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '이달의 흐름 보기 →' })),
       h('p', { class: 'note', text: '오늘의 운세는 전통 명리학을 바탕으로 한 해석이며, 과학적으로 검증된 미래 예측이 아닙니다. ' + FUN_NOTE })];
@@ -712,14 +717,20 @@
       h('div', { class: 'rp-strat' }, h('b', { text: '그해의 한 가지' }), h('ul', {}, h('li', { text: b.act }))), rpWhy(b.basis));
     return null;
   }
+  // 리포트 로딩 화면 (2026-12-19, C-54): 청담 문양(구름·소나무·물결)을 표지와 같은 결로
+  function rpLoading() {
+    return h('section', { class: 'rp-loading', role: 'status', 'aria-live': 'polite' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
+      h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }),
+      h('p', { text: '리포트를 준비하고 있습니다.' }), h('div', { class: 'rp-wait', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
+  }
   pages.report = function () {
     var p = me(); if (!p) return needPerson('사주팔자 총운 리포트', '11개 챕터로 읽는 나의 사주', 'self', 'report');
     var r = calc(p); if (!r.ok) return [head('사주팔자 총운 리포트'), h('p', { text: '생년월일을 다시 확인해 주세요.' })];
-    if (!window.CheongdamReport) { loadReport(function (err) { if (parse().name === 'report') { if (err) view.replaceChildren(h('p', { class: 'muted', text: '리포트를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' })); else render(); } }); return [head('사주팔자 총운 리포트'), h('p', { class: 'muted', text: '리포트를 준비하고 있습니다.' })]; }
+    if (!window.CheongdamReport) { loadReport(function (err) { if (parse().name === 'report') { if (err) view.replaceChildren(h('p', { class: 'muted', text: '리포트를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' })); else render(); } }); return [head('사주팔자 총운 리포트'), rpLoading()]; }
     var R = window.CheongdamReport.build(r, p.gender, new Date(), p.name), have = {};
     R.chapters.forEach(function (c) { have[c.no] = c; });
     var out = [head('사주팔자 총운 리포트', nameOf(p) + ' · ' + birthLine(p)),
-      h('section', { class: 'rp-cover' }, h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), R.name ? h('p', { class: 'rp-for', text: R.name + ' 님의 사주팔자 총운 리포트' }) : null, h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
+      h('section', { class: 'rp-cover' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), R.name ? h('p', { class: 'rp-for', text: R.name + ' 님의 사주팔자 총운 리포트' }) : null, h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
       h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학의 규칙으로 사주의 구조를 계산하고, 그 구조에 맞춰 미리 써 둔 풀이를 골라 자동으로 만든 리포트입니다. 상담사가 직접 쓴 글이 아닙니다. 항목마다 "명리학적 해석 근거"를 누르면 판단의 근거를 볼 수 있습니다.' }),
       R.glance ? h('section', { class: 'rp-glance' }, h('div', { class: 'en', text: 'CHEONGDAM · PERSONAL BLUEPRINT' }), h('p', { class: 'rp-gk', text: '한눈에 읽는 나의 사주' }),
         h('h2', { text: (R.name ? R.name + (function (c) { return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이라는' : '라는'; })(R.name.charCodeAt(R.name.length - 1)) + ' 사람' : '나라는 사람') }), h('p', { class: 'rp-gp', text: R.glance.pillar + ' · ' + R.glance.type }), h('hr'),
