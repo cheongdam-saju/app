@@ -240,6 +240,8 @@
     c7.push(sec('사람 사이에서 드러나는 당신', BS, ['가장 힘이 큰 기질: ' + powLine(top) + '.']));
     c7.push(sec('당신을 끌어올리는 귀인', NB, ['귀인은 띠나 나이가 아니라 필요한 기운으로 봅니다. 용신 ' + EL[ys.yong] + ' = ' + GSHORT[yongG] + '.'], { notes: none.slice(0, 2).map(function (k) { return ['빈자리를 채워 주는 사람', X7.complement[k]]; }) }));
     c7.push(sec('관계의 경계', BD, ['균형을 흔드는 기운(기신) ' + EL[ys.gi] + ' = ' + GSHORT[giG] + '.'], { notes: [['살필 관계 패턴', X7.caution[giG]]] }));
+    var BO = V.bond[yongG];
+    c7.splice(1, 0, { t: 'bond', name: BO.name, traits: BO.traits, where: BO.where, use: BO.use, basis: ['성장시키는 인연: 균형을 잡아 주는 기운(용신) ' + EL[ys.yong] + '이 이 사주에서 ' + GSHORT[yongG] + '에 해당해, 그 기질을 지닌 사람의 모습을 골랐습니다.'] });
     c7.push({ t: 'note', text: X7.note });
     chapters.push({ id: 'ch07', no: '07', title: '인간관계와 귀인운', insight: NB.title, summary: [short('사람 사이', BS), short('귀인', NB), short('경계', BD)], blocks: c7, actions: X7.actions[st], showActions: true });
 
@@ -248,6 +250,8 @@
     c8.push(sec('마음이 놓이는 자리', CM, ['태어난 날의 기운 ' + EL[dmEl] + '이 편안해지는 환경입니다.']));
     c8.push(sec('에너지가 새는 순간', DR, ['가장 힘이 큰 기질: ' + powLine(top) + '. 균형을 흔드는 기운: ' + EL[ys.gi] + '.'], { notes: [['감정이 넘치기 전에', X8.overload[ys.gi]]] }));
     c8.push(sec('나에게 맞는 생활 리듬', RH, ['태어난 달 ' + S.BRANCHES[P.month.b] + '의 계절과 사주의 온도(조후)를 보았습니다.']));
+    var RC = V.recover[ys.yong];
+    c8.splice(2, 0, { t: 'drain', env: V.drainEnv[giG], rname: RC.name, ways: RC.ways, basis: ['소진되는 환경: 균형을 흔드는 기운(기신) ' + EL[ys.gi] + '이 이 사주에서 ' + GSHORT[giG] + '에 해당합니다. 회복 방식: 용신 ' + EL[ys.yong] + '의 기운을 생활에서 채우는 방법입니다.'] });
     c8.push({ t: 'h3', text: '생활관리 루틴' });
     c8.push({ t: 'list', items: [['아침', RO.morning], ['낮', RO.day], ['저녁', RO.evening], ['한 주', RO.week]] });
     c8.push({ t: 'note', text: X8.note });

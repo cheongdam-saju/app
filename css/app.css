@@ -419,3 +419,11 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-grows small{color:var(--champ)!important}
 .rp-grows b{font:600 var(--fs-body)/1.45 var(--serif)}
 @media print{.rp-viz,.rp-glance,.rp-insight{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* v4.1 성장시키는 인연 · 소진과 회복 (2026-12-19) */
+.rp-checks{list-style:none;margin:12px 0 4px;padding:0}
+.rp-checks li{position:relative;padding:6px 0 6px 22px;line-height:1.6;border-bottom:1px solid rgba(16,61,44,.08)}
+.rp-checks li:last-child{border-bottom:0}
+.rp-checks li::before{content:"";position:absolute;left:4px;top:14px;width:8px;height:8px;border-radius:50%;background:#103D2C}
+.rp-checks.minus li::before{background:#B89A60;border-radius:2px}
+.rp-two>div.on{background:#F3F0E6}
+.rp-two.one{grid-template-columns:1fr}

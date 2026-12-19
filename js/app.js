@@ -678,6 +678,12 @@
     if (b.t === 'love') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'ATTRACTION & HARMONY' }), h('h3', { class: 'rp-vt', text: '끌리는 사람과 잘 맞는 사람' }),
       h('div', { class: 'rp-two' }, [['처음 끌리는 상대', b.attract], ['오래 조화를 이루는 상대', b.harmony]].map(function (x) { return h('div', {}, h('small', { text: x[0] }), h('b', { text: x[1].name }), h('span', { text: x[1].desc })); })),
       h('p', { class: 'rp-vline', text: b.line }), rpWhy(b.basis));
+    if (b.t === 'bond') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'PEOPLE WHO GROW YOU' }), h('h3', { class: 'rp-vt', text: '나를 성장시키는 인연' }),
+      h('div', { class: 'rp-type' }, h('small', { text: '이런 사람을 곁에 두세요' }), h('b', { text: b.name })),
+      h('ul', { class: 'rp-checks' }, b.traits.map(function (x) { return h('li', { text: x }); })),
+      h('div', { class: 'rp-rows' }, [['만나기 쉬운 자리', b.where], ['인연을 살리는 법', b.use]].map(function (x) { return h('div', {}, h('span', { text: x[0] }), h('b', { text: x[1] })); })), rpWhy(b.basis));
+    if (b.t === 'drain') return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'DRAIN & RECOVERY' }), h('h3', { class: 'rp-vt', text: '나를 소진시키는 환경과 회복 방식' }),
+      h('div', { class: 'rp-two one' }, [['기운이 새는 환경', b.env], [b.rname, b.ways]].map(function (x, i) { return h('div', { class: i ? 'on' : '' }, h('small', { text: x[0] }), h('ul', { class: 'rp-checks' + (i ? '' : ' minus') }, x[1].map(function (y) { return h('li', { text: y }); }))); })), rpWhy(b.basis));
     if (b.t === 'graph') {
       var W = 320, H = 130, n = b.items.length, xs = function (i) { return 16 + i * (W - 32) / Math.max(1, n - 1); }, ys = function (v) { return 100 - (v + 1.5) / 4.5 * 80; };
       var pts = b.items.map(function (x, i) { return [xs(i), ys(x.level)]; }), d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
