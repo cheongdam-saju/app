@@ -394,10 +394,10 @@
       if (pine) { c.globalAlpha = .4; c.drawImage(pine, W - 44 - 360, 50, 360, 360 * pine.height / pine.width); c.globalAlpha = 1; }
       if (wave) { c.globalAlpha = .35; var ww = 520; c.drawImage(wave, 44, H - 44 - ww * wave.height / wave.width, ww, ww * wave.height / wave.width); c.globalAlpha = 1; }
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      c.fillStyle = '#103D2C'; c.font = fonts[0]; c.fillText('AI 박사가 알려주는 사주', W / 2, 170);
+      c.fillStyle = '#3B1E62'; c.font = fonts[0]; c.fillText('AI 박사가 알려주는 사주', W / 2, 170);
       c.fillStyle = '#B89A60'; c.font = fonts[1]; c.fillText("TODAY'S FORTUNE", W / 2, 236);
       c.fillStyle = '#756D60'; c.fillText(d.date, W / 2, 284);
-      c.fillStyle = '#103D2C'; c.font = fonts[2]; c.fillText(d.day, W / 2, 372);
+      c.fillStyle = '#3B1E62'; c.font = fonts[2]; c.fillText(d.day, W / 2, 372);
       c.font = fonts[3]; var tl = wrapText(c, d.title, 860).slice(0, 3); c.font = fonts[5]; var ml = wrapText(c, d.msg, 840).slice(0, 5);
       var y = 480 + Math.max(0, (1180 - 480 - (tl.length * 90 + 340 + ml.length * 70)) / 2); c.font = fonts[3];
       tl.forEach(function (l) { c.fillText(l, W / 2, y); y += 90; });
@@ -759,8 +759,8 @@
     if (b.t === 'graph') {
       var W = 320, H = 130, n = b.items.length, xs = function (i) { return 16 + i * (W - 32) / Math.max(1, n - 1); }, ys = function (v) { return 100 - (v + 1.5) / 4.5 * 80; };
       var pts = b.items.map(function (x, i) { return [xs(i), ys(x.level)]; }), d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
-      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="평생 대운 흐름 그래프"><path d="' + d + ' L' + xs(n - 1).toFixed(1) + ' 108 L16 108 Z" fill="#EDE3D2" opacity=".7"/><path d="' + d + '" fill="none" stroke="#103D2C" stroke-width="2.2" stroke-linejoin="round"/>' +
-        b.items.map(function (x, i) { var on = x.now || x.age === b.peak; return '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(x.level).toFixed(1) + '" r="' + (on ? 5 : 3) + '" fill="' + (x.now ? '#103D2C' : x.age === b.peak ? '#B89A60' : '#FFFDF8') + '" stroke="#103D2C" stroke-width="1.2"/><text x="' + xs(i).toFixed(1) + '" y="124" text-anchor="middle" font-size="10" fill="#756D60">' + x.age + '세</text>'; }).join('') + '</svg>';
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="평생 대운 흐름 그래프"><path d="' + d + ' L' + xs(n - 1).toFixed(1) + ' 108 L16 108 Z" fill="#EDE3D2" opacity=".7"/><path d="' + d + '" fill="none" stroke="#3B1E62" stroke-width="2.2" stroke-linejoin="round"/>' +
+        b.items.map(function (x, i) { var on = x.now || x.age === b.peak; return '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(x.level).toFixed(1) + '" r="' + (on ? 5 : 3) + '" fill="' + (x.now ? '#3B1E62' : x.age === b.peak ? '#B89A60' : '#FFFDF8') + '" stroke="#3B1E62" stroke-width="1.2"/><text x="' + xs(i).toFixed(1) + '" y="124" text-anchor="middle" font-size="10" fill="#756D60">' + x.age + '세</text>'; }).join('') + '</svg>';
       var g = h('div', { class: 'rp-graph' }); g.innerHTML = svg; // 숫자와 고정 문자열만 들어감
       return h('section', { class: 'rp-viz' }, h('div', { class: 'en', text: 'LIFETIME ROADMAP' }), h('h3', { class: 'rp-vt', text: '내 인생의 가장 빛나는 계절' }), g,
         h('p', { class: 'rp-vnote', text: '● 짙은 점: 지금 대운 · 금색 점: 가장 높은 대운' }),
