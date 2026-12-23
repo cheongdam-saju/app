@@ -281,7 +281,7 @@
 
     SP = []; // ── CHAPTER 09 평생 대운
     var B = RT.ch09, c9 = [], luck = at0, cur = luck ? luck.luckIndex : -1, ninfo = null;
-    if (!luck) c9.push({ t: 'p', text: '대운은 성별에 따라 흐르는 방향이 달라 성별을 넣어야 볼 수 있습니다. MY 청담에서 성별을 넣으면 이 장이 채워집니다.' });
+    if (!luck) c9.push({ t: 'p', text: '대운은 성별에 따라 흐르는 방향이 달라 성별을 넣어야 볼 수 있습니다. MY 사주에서 성별을 넣으면 이 장이 채워집니다.' });
     else {
       var cyc = luck.luck.cycles.slice(0, 8).map(function (c, i) {
         var god = LK.tenGod(dm, c.s), grp = GROUP[god], u = useOf(S.STEM_ELEMENT[c.s], ys), ub = useOf(S.BRANCH_ELEMENT[c.b], ys), stages = [];

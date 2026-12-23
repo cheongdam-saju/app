@@ -1,6 +1,6 @@
 {
-  "name": "CHEONGDAM 청담",
-  "short_name": "청담",
+  "name": "AI 박사가 알려주는 사주",
+  "short_name": "AI 박사 사주",
   "description": "당신의 사주에 맞춘 일상의 의사결정 가이드. 생년월일은 이 기기에만 저장됩니다.",
   "lang": "ko",
   "start_url": "./",

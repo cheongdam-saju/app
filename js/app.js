@@ -2,7 +2,7 @@
    - 계산은 saju.js(window.Saju), 글은 texts.js(window.CheongdamTexts).
    - 생년월일은 이 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
    - 주소는 #/ 뒤에 붙는다: #/ 홈, #/total 총운, #/today 오늘, #/wealth 재물, #/career 직업, #/match 궁합,
-     #/intimacy 속궁합, #/child 자녀 진로, #/luck 개운법, #/calendar 캘린더, #/consult 상담, #/my MY 청담,
+     #/intimacy 속궁합, #/child 자녀 진로, #/luck 개운법, #/calendar 캘린더, #/consult 상담, #/my MY 사주,
      #/person 사람 넣기·고치기, #/menu 전체 메뉴.
    - 오늘의 운 지표(재물운, 건강운, 애정운 %)는 그날 일진과 내 사주(일간, 신강·신약, 오행 많고 적음, 일지, 성별)로 정한 해석 지표다. 확률이 아니다.
      근거와 점수표: website/design/indicator_research.md */
@@ -255,7 +255,7 @@
     var b = (dayBranch + 6) % 12, s = (b * 2 + 23) % 24, e = (s + 2) % 24, z = function (x) { return (x < 10 ? '0' : '') + x + ':00'; };
     return { b: b, text: z(s) + ' – ' + z(e) };
   }
-  var FUN_NOTE = '청담의 풀이는 명리학을 바탕으로 한 해석입니다. 삶의 결정은 여러 사정을 함께 살펴 스스로 내려 주세요.';
+  var FUN_NOTE = 'AI 박사의 풀이는 명리학을 바탕으로 한 해석입니다. 삶의 결정은 여러 사정을 함께 살펴 스스로 내려 주세요.';
   function monthStem(y, m) { // 그달 15일 낮 기준 월주 (절기로 바뀌므로 달 초는 앞 달 흐름일 수 있다)
     var r = S.compute({ calendar: 'solar', year: y, month: m, day: 15, hour: 12, minute: 0, place: 'seoul' });
     return r.ok ? r.pillars.month : null;
@@ -318,7 +318,7 @@
 
   pages.menu = function () {
     return [head('전체 메뉴', '보고 싶은 풀이를 골라 주세요.'), h('section', { class: 'menu mini' }, MENU.map(function (m) { return menuCard(m, true); })),
-      h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '캘린더' }), h('a', { class: 'btn ghost small-btn', href: '#/my', text: 'MY 청담' }))];
+      h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '캘린더' }), h('a', { class: 'btn ghost small-btn', href: '#/my', text: 'MY 사주' }))];
   };
 
   pages.total = function () {
@@ -360,6 +360,64 @@
 
   // 오늘의 운세: 디자인 시안의 "오늘의 운세 페이지" 순서. AI 없이, 그날 일진과 내 일간의 관계(5가지)와 내 사주에 부족한 오행으로 미리 쓴 글을 고른다.
   // 같은 사람, 같은 날짜면 늘 같은 결과가 나온다.
+  // ---------- 오늘의 운세 카드 (C-73, 2026-12-23) ----------
+  // 그림 한 장(1080×1350)으로 저장하거나 공유한다. 이름과 생년월일은 넣지 않는다. 만드는 일은 이 기기 안에서만 한다.
+  var CARD_URL = 'cheongdam-saju.github.io/app';
+  function wrapText(c, text, width) {
+    var lines = [], line = '';
+    String(text).split(/\s+/).forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (c.measureText(t).width <= width) { line = t; return; }
+      if (line) lines.push(line);
+      line = '';
+      Array.from(w).forEach(function (ch) { if (c.measureText(line + ch).width > width && line) { lines.push(line); line = ch; } else line += ch; });
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function loadImg(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  function drawCard(d) {
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'), SER = '"Noto Serif KR", serif', SAN = '"Cheongdam Sans", sans-serif', EN = '"EB Garamond", Georgia, serif';
+    var fonts = ['900 50px ' + SER, '500 28px ' + EN, '700 34px ' + SER, '900 64px ' + SER, '600 30px ' + SAN, '700 40px ' + SER];
+    var all = [d.date, d.day, d.title, d.kw.join(' '), d.msg, CARD_URL, "AI 박사가 알려주는 사주 TODAY'S FORTUNE MESSAGE"].join(' ');
+    return Promise.all(fonts.map(function (f) { return document.fonts ? document.fonts.load(f, all).catch(function () { }) : null; }).concat([loadImg('img/pine.png'), loadImg('img/wave.png')])).then(function (r) {
+      var pine = r[fonts.length], wave = r[fonts.length + 1];
+      c.fillStyle = '#F7F0E6'; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#D8CEBD'; c.lineWidth = 2; c.strokeRect(44, 44, W - 88, H - 88);
+      if (pine) { c.globalAlpha = .4; c.drawImage(pine, W - 44 - 360, 50, 360, 360 * pine.height / pine.width); c.globalAlpha = 1; }
+      if (wave) { c.globalAlpha = .35; var ww = 520; c.drawImage(wave, 44, H - 44 - ww * wave.height / wave.width, ww, ww * wave.height / wave.width); c.globalAlpha = 1; }
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = '#103D2C'; c.font = fonts[0]; c.fillText('AI 박사가 알려주는 사주', W / 2, 170);
+      c.fillStyle = '#B89A60'; c.font = fonts[1]; c.fillText("TODAY'S FORTUNE", W / 2, 236);
+      c.fillStyle = '#756D60'; c.fillText(d.date, W / 2, 284);
+      c.fillStyle = '#103D2C'; c.font = fonts[2]; c.fillText(d.day, W / 2, 372);
+      c.font = fonts[3]; var tl = wrapText(c, d.title, 860).slice(0, 3); c.font = fonts[5]; var ml = wrapText(c, d.msg, 840).slice(0, 5);
+      var y = 480 + Math.max(0, (1180 - 480 - (tl.length * 90 + 340 + ml.length * 70)) / 2); c.font = fonts[3];
+      tl.forEach(function (l) { c.fillText(l, W / 2, y); y += 90; });
+      c.fillStyle = '#A8874F'; c.font = fonts[4]; c.fillText(d.kw.map(function (k) { return '#' + k; }).join('   '), W / 2, y + 10);
+      y += 90; c.strokeStyle = '#B89A60'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 60, y); c.lineTo(W / 2 + 60, y); c.stroke();
+      y += 70; c.fillStyle = '#B89A60'; c.font = fonts[1]; c.fillText("TODAY'S MESSAGE", W / 2, y);
+      y += 80; c.fillStyle = '#22221E'; c.font = fonts[5];
+      ml.forEach(function (l) { c.fillText(l, W / 2, y); y += 70; });
+      c.fillStyle = '#756D60'; c.font = fonts[1]; c.fillText(CARD_URL, W / 2, H - 100);
+      return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, 'image/png'); });
+    });
+  }
+  function cardButton(d) {
+    var file = null, btn = h('button', { class: 'btn ghost small-btn', type: 'button', text: '오늘의 운세 카드 저장 · 공유' });
+    var ready = drawCard(d).then(function (b) { if (b) file = new File([b], 'saju_' + d.stamp + '.png', { type: 'image/png' }); return file; }).catch(function () { return null; });
+    function down(f) { var a = h('a', { href: URL.createObjectURL(f), download: f.name }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+    function use(f) {
+      if (!f) { say('카드를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'AI 박사가 알려주는 사주 · 오늘의 운세' }).catch(function () { });
+      else { down(f); say('카드 그림을 저장했습니다.'); }
+    }
+    btn.onclick = function () { if (file) use(file); else ready.then(use); }; // 미리 만들어 두어 누르자마자 공유 창이 뜨게 한다
+    return btn;
+  }
+  function say(t) { var s = document.getElementById('card-say'); if (s) { s.textContent = ''; setTimeout(function () { s.textContent = t; }, 50); } }
+
   pages.today = function () {
     var p = me(); if (!p) return needPerson('오늘의 운세', '오늘의 운 흐름과 활용 가이드', 'self', 'today');
     var r = calc(p); if (!r.ok) return [head('오늘의 운세')];
@@ -420,9 +478,12 @@
       h('section', { class: 'paper dodont' },
         h('div', {}, h('div', { class: 'en', text: 'DO' }), h('h3', { text: '오늘 권장하는 행동' }), h('ul', {}, three(D.do[k]).map(function (x) { return h('li', { text: x }); }))),
         h('div', {}, h('div', { class: 'en', text: "DON'T" }), h('h3', { text: '오늘 주의할 행동' }), h('ul', {}, three(D.dont[k]).map(function (x) { return h('li', { text: x }); })))),
-      h('section', { class: 'today-msg' }, h('div', { class: 'en', text: "TODAY'S MESSAGE" }), h('p', { text: pick(D.message[k], 0) })),
+      h('section', { class: 'today-msg' }, h('div', { class: 'en', text: "TODAY'S MESSAGE" }), h('p', { text: pick(D.message[k], 0) }),
+        h('div', { class: 'row-btns' }, cardButton({ date: t.y + '.' + pad(t.m) + '.' + pad(t.d) + ' · ' + WEN[t.w], stamp: t.y + pad(t.m) + pad(t.d), day: S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel], title: tot.title, kw: tot.keywords, msg: pick(D.message[k], 0) })),
+        h('p', { class: 'small', text: '카드에는 이름과 생년월일이 들어가지 않습니다.' }),
+        h('p', { class: 'sr', id: 'card-say', 'aria-live': 'polite' })),
       h('section', { class: 'guide premium' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
-        h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), h('h2', { text: '오늘의 운을 넘어, 인생의 큰 흐름을 읽다.' }),
+        h('div', { class: 'en', text: 'PREMIUM REPORT' }), h('h2', { text: '오늘의 운을 넘어, 인생의 큰 흐름을 읽다.' }),
         h('p', { class: 'msg wide', text: '타고난 기질과 잠재력, 평생 대운부터 향후 10년의 인생 전략까지 담은 당신만의 인생설계서.' }),
         h('a', { class: 'btn', href: '#/total', text: '나의 사주 깊이 알아보기' })),
       h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '이달의 흐름 보기 →' })),
@@ -557,7 +618,7 @@
 
   pages.my = function () {
     var list = load();
-    return [head('MY 청담', '저장한 사람과 이용 안내'),
+    return [head('MY 사주', '저장한 사람과 이용 안내'),
       h('div', { class: 'people' }, list.length ? list.map(function (p) {
         return h('div', { class: 'person-row' }, h('div', {}, h('div', { class: 'nm', text: nameOf(p) + (p.role === 'self' ? '' : ' · ' + ROLE[p.role]) }), h('div', { class: 'bd', text: birthLine(p) })),
           h('div', { class: 'acts' }, h('a', { href: '#/person?id=' + p.id + '&back=my', text: '고치기' }),
@@ -566,7 +627,7 @@
       h('div', { class: 'row-btns' }, me() ? null : h('a', { class: 'btn small-btn', href: '#/person?role=self&back=my', text: '생년월일 입력' }),
         h('a', { class: 'btn ghost small-btn', href: '#/person?role=partner&back=my', text: '+ 연인·배우자' }), h('a', { class: 'btn ghost small-btn', href: '#/person?role=child&back=my', text: '+ 자녀' }), h('a', { class: 'btn ghost small-btn', href: '#/person?role=other&back=my', text: '+ 가족·지인' })),
       h('h2', { class: 'sec', text: '개인 정보' }),
-      h('div', { class: 'paper' }, h('p', { text: '생년월일은 이 기기의 브라우저에만 저장됩니다. 청담은 생년월일을 서버로 보내거나 모으지 않으며, 가입도 필요 없습니다.' }), h('p', { class: 'muted', text: '브라우저의 사이트 데이터를 지우면 저장한 생년월일도 함께 지워집니다.' })),
+      h('div', { class: 'paper' }, h('p', { text: '생년월일은 이 기기의 브라우저에만 저장됩니다. 이 사이트는 생년월일을 서버로 보내거나 모으지 않으며, 가입도 필요 없습니다. AI 박사는 이 서비스를 안내하는 이름입니다. 실제 사람이나 학위를 뜻하지 않으며, 풀이는 명리학 규칙으로 계산하고 미리 써 둔 글로 보여 드립니다.' }), h('p', { class: 'muted', text: '브라우저의 사이트 데이터를 지우면 저장한 생년월일도 함께 지워집니다.' })),
       h('h2', { class: 'sec', text: '풀이에 대하여' }),
       h('div', { class: 'paper' }, h('p', { text: '만세력은 절기와 태어난 곳의 시간대, 서머타임을 따져 셉니다. 풀이는 명리학적 해석이며 재미와 참고용입니다.' }), h('p', { class: 'muted', text: IDX_NOTE }), h('p', { class: 'muted', text: T.wealth.timing.note }))];
   };
@@ -720,7 +781,7 @@
   // 리포트 로딩 화면 (2026-12-19, C-54): 청담 문양(구름·소나무·물결)을 표지와 같은 결로
   function rpLoading() {
     return h('section', { class: 'rp-loading', role: 'status', 'aria-live': 'polite' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
-      h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }),
+      h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PREMIUM REPORT' }),
       h('p', { text: '리포트를 준비하고 있습니다.' }), h('div', { class: 'rp-wait', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   }
   pages.report = function () {
@@ -730,9 +791,9 @@
     var R = window.CheongdamReport.build(r, p.gender, new Date(), p.name), have = {};
     R.chapters.forEach(function (c) { have[c.no] = c; });
     var out = [head('사주팔자 총운 리포트', nameOf(p) + ' · ' + birthLine(p)),
-      h('section', { class: 'rp-cover' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'CHEONGDAM PREMIUM REPORT' }), R.name ? h('p', { class: 'rp-for', text: R.name + ' 님의 사주팔자 총운 리포트' }) : null, h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
+      h('section', { class: 'rp-cover' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PREMIUM REPORT' }), R.name ? h('p', { class: 'rp-for', text: R.name + ' 님의 사주팔자 총운 리포트' }) : null, h('h2', { text: R.oneLine }), h('div', { class: 'kw rp-chips' }, R.keywords.map(function (k) { return h('span', { text: k }); }))),
       h('p', { class: 'rp-basis', text: (R.missing.length ? '아직 ' + R.missing.join('·') + ' 챕터는 준비 중입니다. ' : '') + '지금은 모든 챕터를 무료로 볼 수 있습니다. 전통 명리학의 규칙으로 사주의 구조를 계산하고, 그 구조에 맞춰 미리 써 둔 풀이를 골라 자동으로 만든 리포트입니다. 상담사가 직접 쓴 글이 아닙니다. 항목마다 "명리학적 해석 근거"를 누르면 판단의 근거를 볼 수 있습니다.' }),
-      R.glance ? h('section', { class: 'rp-glance' }, h('div', { class: 'en', text: 'CHEONGDAM · PERSONAL BLUEPRINT' }), h('p', { class: 'rp-gk', text: '한눈에 읽는 나의 사주' }),
+      R.glance ? h('section', { class: 'rp-glance' }, h('div', { class: 'en', text: 'PERSONAL BLUEPRINT' }), h('p', { class: 'rp-gk', text: '한눈에 읽는 나의 사주' }),
         h('h2', { text: (R.name ? R.name + (function (c) { return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이라는' : '라는'; })(R.name.charCodeAt(R.name.length - 1)) + ' 사람' : '나라는 사람') }), h('p', { class: 'rp-gp', text: R.glance.pillar + ' · ' + R.glance.type }), h('hr'),
         h('p', { class: 'rp-gl', text: R.glance.line }), h('hr'),
         h('div', { class: 'rp-grows' }, R.glance.rows.map(function (x) { return h('div', {}, h('small', { text: x[0] }), h('b', { text: x[1] })); }))) : null,
@@ -760,7 +821,7 @@
   }
   function go(path) { location.hash = '#/' + (path || ''); }
   var TAB = { home: 'home', calendar: 'calendar', consult: 'consult', my: 'my' };
-  var TITLES = { home: '', total: '사주팔자 총운', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 청담', person: '생년월일 입력', menu: '전체 메뉴', report: '사주팔자 총운 리포트' };
+  var TITLES = { home: '', total: '사주팔자 총운', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 사주', person: '생년월일 입력', menu: '전체 메뉴', report: '사주팔자 총운 리포트' };
   var last = null;
   function render() {
     var r = parse(), fn = pages[r.name] || pages.home;
@@ -769,7 +830,7 @@
     add(view, fn(r.q));
     document.querySelector('.back').hidden = r.name === 'home';
     document.querySelectorAll('nav.tabs a').forEach(function (a) { var on = a.dataset.tab === (TAB[r.name] || (r.name === 'home' ? 'home' : '')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.title = (TITLES[r.name] ? TITLES[r.name] + ' · ' : '') + 'CHEONGDAM 청담';
+    document.title = (TITLES[r.name] ? TITLES[r.name] + ' · ' : '') + 'AI 박사가 알려주는 사주';
     if (last !== location.hash) { window.scrollTo(0, 0); if (last !== null) view.focus({ preventScroll: true }); }
     last = location.hash;
   }
