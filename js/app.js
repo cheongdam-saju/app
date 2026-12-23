@@ -781,7 +781,7 @@
   // 리포트 로딩 화면 (2026-12-19, C-54): 청담 문양(구름·소나무·물결)을 표지와 같은 결로
   function rpLoading() {
     return h('section', { class: 'rp-loading', role: 'status', 'aria-live': 'polite' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
-      h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PREMIUM REPORT' }),
+      h('img', { class: 'wave-c', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }), h('img', { class: 'gat', src: 'img/gat.svg', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PREMIUM REPORT' }),
       h('p', { text: '리포트를 준비하고 있습니다.' }), h('div', { class: 'rp-wait', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   }
   pages.report = function () {

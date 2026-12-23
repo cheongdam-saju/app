@@ -36,6 +36,9 @@ button,input,select{font:inherit;color:inherit}
 .app::before{content:"";position:fixed;inset:0;max-width:480px;margin:0 auto;pointer-events:none;opacity:.55;mix-blend-mode:multiply;z-index:0;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .36 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 .app > *{position:relative;z-index:1}
+/* 갓 문양 (AI 박사의 갓, 2026-12-23 로컬 시안): 앱 바탕 오른쪽 아래에 연하게, 로고 앞에 작게 */
+.app::after{content:"";position:fixed;right:max(-40px, calc(50vw - 280px));bottom:calc(70px + env(safe-area-inset-bottom));width:320px;height:208px;pointer-events:none;z-index:0;opacity:.3;background:url(../img/gat.svg) no-repeat center/contain;transform:rotate(-8deg)}
+.logo::before{content:"";display:inline-block;width:24px;height:15px;margin-right:7px;vertical-align:-1px;background:url(../img/gat-mark.svg) no-repeat center/contain}
 
 /* 헤더 */
 header.top{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 22px 8px}
@@ -271,7 +274,9 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-wait i{width:7px;height:7px;border-radius:50%;background:var(--champ);animation:rpdot 1.2s infinite ease-in-out}
 .rp-wait i:nth-child(2){animation-delay:.2s}.rp-wait i:nth-child(3){animation-delay:.4s}
 @keyframes rpdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.rp-wait i{animation:none;opacity:.7}}
+.rp-loading .gat{display:block;width:84px;height:auto;margin:0 auto 10px;filter:brightness(1.35);transform-origin:50% 80%;animation:gat-sway 2.4s ease-in-out infinite}
+@keyframes gat-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.rp-wait i{animation:none;opacity:.7}.rp-loading .gat{animation:none}}
 .rp-cover .en{font:500 var(--fs-en) var(--en);letter-spacing:.12em;color:var(--champ)}
 .rp-cover h2{font:700 var(--fs-h1)/var(--lh-title) var(--serif);margin:8px 0 12px}
 .rp-cover .kw span{background:transparent;color:var(--champ);border-color:var(--champ)}
@@ -320,7 +325,7 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-year .top .tag{margin-left:auto;color:var(--green)}
 @page{size:A4;margin:14mm 12mm}
 @media print{
-  header.top,nav.tabs,.row-btns,.rp-toc a::after,.app::before{display:none!important}
+  header.top,nav.tabs,.row-btns,.rp-toc a::after,.app::before,.app::after{display:none!important}
   html,body{background:#fff}
   .app{max-width:none;min-height:0;padding-bottom:0;background:#fff}
   .rp-ch h2,.rp-ch h3{break-after:avoid}
