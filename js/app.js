@@ -115,7 +115,7 @@
     { k: 'luck', t: '개운법', d: '부족한 기운을 채우는 습관' },
   ];
   function menuCard(m, mini) {
-    return h('a', { class: 'card', href: '#/' + m.k }, icon(m.k), h('div', {}, h('h3', { text: m.t }), h('p', { text: m.d })), h('img', { class: 'wv', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }));
+    return h('a', { class: 'card c-' + m.k, href: '#/' + m.k }, icon(m.k), h('div', {}, h('h3', { text: m.t }), h('p', { text: m.d })), h('img', { class: 'wv', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }));
   }
 
   // ---------- 사람 저장 (이 기기에만) ----------
@@ -298,9 +298,14 @@
 
   pages.home = function () {
     var t = today(), p = me(), out = [];
-    out.push(h('section', { class: 'page-head' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'date', text: dateLine(t) }),
-      h('h1', { class: 'title one-line', text: '오늘, 운을 어떻게 쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' })));
-    var card = h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }), h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
+    // 메인 화면 (2026-12-23 새 디자인): AI 박사와 오방색·색동. 다른 화면은 그대로 (css 의 [data-page="home"])
+    out.push(h('section', { class: 'hero-baksa' },
+      h('div', { class: 'hero-text' }, h('div', { class: 'date', text: dateLine(t) }),
+        h('h1', { class: 'title', text: '오늘, 운을 어떻게 쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' }),
+        h('p', { class: 'bubble', text: '반갑습니다, AI 박사입니다. 오늘의 운을 함께 살펴볼까요?' })),
+      h('img', { class: 'baksa', src: 'img/baksa.svg', alt: '', 'aria-hidden': 'true' })),
+      h('div', { class: 'saek', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map(function () { return h('i'); })));
+    var card = h('section', { class: 'guide fest' }, h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
     var r = p && calc(p);
     if (r && r.ok) {
       var di = dayInfo(r, t.y, t.m, t.d, p.gender);
@@ -310,6 +315,7 @@
       add(card, [h('p', { class: 'msg two-line', html: '생년월일을 입력하시면 오늘의 일진과 당신의 일간으로<br>하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '생년월일 입력' })]);
       out.push(card, h('p', { class: 'small', text: '생년월일은 이 기기에만 저장되며, 가입 없이 쓸 수 있습니다.' }));
     }
+    out.push(h('h2', { class: 'more-title', text: 'AI 박사의 풀이 메뉴' }));
     out.push(h('section', { class: 'menu', 'aria-label': '주요 풀이' }, MENU.slice(0, 4).map(function (m) { return menuCard(m); })));
     out.push(h('h2', { class: 'more-title', text: '두 사람과 가족, 그리고 개운' }));
     out.push(h('section', { class: 'menu mini', 'aria-label': '더 보기' }, MENU.slice(4).map(function (m) { return menuCard(m, true); })));
@@ -827,6 +833,7 @@
     var r = parse(), fn = pages[r.name] || pages.home;
     if (r.name !== 'calendar') calState = null;
     view.innerHTML = '';
+    document.body.setAttribute('data-page', r.name === 'home' || !pages[r.name] ? 'home' : r.name);
     add(view, fn(r.q));
     document.querySelector('.back').hidden = r.name === 'home';
     document.querySelectorAll('nav.tabs a').forEach(function (a) { var on = a.dataset.tab === (TAB[r.name] || (r.name === 'home' ? 'home' : '')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

@@ -448,3 +448,48 @@ nav.tabs a.on .fillable{fill:currentColor}
 .rp-checks.minus li::before{background:#B89A60;border-radius:2px}
 .rp-two>div.on{background:#F3F0E6}
 .rp-two.one{grid-template-columns:1fr}
+
+/* ===== 메인 화면 새 디자인 (2026-12-23 로컬 시안): AI 박사 + 오방색·색동. 홈에서만 ([data-page="home"]) ===== */
+[data-page="home"] .app{background:linear-gradient(180deg,#1E1B4F 0%,#2E1F6E 35%,#40206A 70%,#561E5E 100%)}
+[data-page="home"] .app::after{opacity:.18;filter:brightness(1.6)}
+[data-page="home"] header.top .logo,[data-page="home"] header.top .icons{color:#FFF6D8}
+[data-page="home"] .logo::before{background-image:url(../img/gat.svg);filter:brightness(1.7)}
+.hero-baksa{position:relative;display:flex;align-items:flex-end;gap:4px;padding:8px 0 6px;min-height:250px}
+.hero-baksa .hero-text{flex:1 1 auto;min-width:0;position:relative;z-index:1}
+.hero-baksa .date{color:#FFD86B}
+.hero-baksa h1.title{color:#FFFFFF;font-size:var(--fs-chapter);margin:6px 0 8px}
+.hero-baksa .lead{color:#E7E2FF}
+.hero-baksa .bubble{position:relative;margin:14px 0 4px;background:#FFFFFF;color:#2B1F5C;font-size:var(--fs-sub);font-weight:600;line-height:var(--lh-tight);border-radius:16px 16px 4px 16px;padding:10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.hero-baksa .bubble::after{content:"";position:absolute;right:-8px;bottom:6px;border:8px solid transparent;border-left-color:#FFFFFF;border-right:0}
+.hero-baksa .baksa{flex:0 0 auto;width:118px;height:auto;margin-right:-10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:baksa-bob 3.2s ease-in-out infinite}
+@keyframes baksa-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.saek{display:grid;grid-template-columns:repeat(7,1fr);height:10px;border-radius:6px;overflow:hidden;margin:6px 0 16px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.saek i:nth-child(1){background:#E8384F}.saek i:nth-child(2){background:#FF8A1F}.saek i:nth-child(3){background:#FFD23F}
+.saek i:nth-child(4){background:#2BB673}.saek i:nth-child(5){background:#2F80ED}.saek i:nth-child(6){background:#9B51E0}.saek i:nth-child(7){background:#FF5CA8}
+.guide.fest{background:linear-gradient(135deg,#A21C6B 0%,#B5232F 55%,#C2410C 100%);box-shadow:0 14px 28px rgba(80,10,60,.45)}
+.guide.fest .en{color:#FFE28A}
+.guide.fest .msg{color:#FFF4F4}
+.guide.fest .btn{background:#FFD23F;color:#3A1240;font-weight:700}
+.guide.fest .bars .bar{background:rgba(255,255,255,.25)}
+.guide.fest .bars .bar i{background:#FFD23F}
+[data-page="home"] .hero-baksa ~ p.small{color:#E7E2FF}
+[data-page="home"] .more-title{color:#FFFFFF}
+[data-page="home"] .card{border:0;box-shadow:0 8px 18px rgba(40,20,80,.25)}
+[data-page="home"] .card .wv{display:none}
+[data-page="home"] .card h3,[data-page="home"] .card p,[data-page="home"] .card svg.ic{color:#FFFFFF}
+[data-page="home"] .card p{opacity:.95}
+[data-page="home"] .card::after{content:"";position:absolute;right:-18px;bottom:-18px;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14)}
+[data-page="home"] .c-total{background:linear-gradient(150deg,#2457C5,#1B3E99)}
+[data-page="home"] .c-today{background:linear-gradient(150deg,#C9283F,#9E1631)}
+[data-page="home"] .c-wealth{background:linear-gradient(150deg,#FFD23F,#F2A900)}
+[data-page="home"] .c-wealth h3,[data-page="home"] .c-wealth p,[data-page="home"] .c-wealth svg.ic{color:#2A1A00}
+[data-page="home"] .c-career{background:linear-gradient(150deg,#137A50,#0D5E3D)}
+[data-page="home"] .c-match{background:linear-gradient(150deg,#C2307A,#9C1F60)}
+[data-page="home"] .c-intimacy{background:linear-gradient(150deg,#7A4DD8,#5A31B5)}
+[data-page="home"] .c-child{background:linear-gradient(150deg,#0B7A88,#08606B)}
+[data-page="home"] .c-luck{background:linear-gradient(150deg,#C4500F,#9E3D08)}
+[data-page="home"] nav.tabs{background:rgba(30,27,79,.96);border-top:0;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+[data-page="home"] nav.tabs a{color:#CFC8F2}
+[data-page="home"] nav.tabs a.on{color:#FFD23F}
+@media (prefers-reduced-motion:reduce){.hero-baksa .baksa{animation:none}}
+@media print{.hero-baksa .baksa,.saek{display:none}}
